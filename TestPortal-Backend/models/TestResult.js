@@ -1,0 +1,58 @@
+const mongoose = require("mongoose");
+
+const testResultSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    test: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Test",
+      required: true,
+    },
+    testName: {
+      type: String,
+      required: true,
+    },
+    subject: {
+      type: String,
+      default: "Unknown",
+    },
+    totalQuestions: {
+      type: Number,
+      required: true,
+    },
+    correct: {
+      type: Number,
+      required: true,
+    },
+    wrong: {
+      type: Number,
+      required: true,
+    },
+    unanswered: {
+      type: Number,
+      required: true,
+    },
+    score: {
+      type: Number,
+      required: true,
+    },
+    timeTaken: {
+      type: Number,
+      required: true,
+    },
+    answers: [
+      {
+        questionIndex: Number,
+        userAnswer: Number,
+        isCorrect: Boolean,
+      },
+    ],
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model("TestResult", testResultSchema);
