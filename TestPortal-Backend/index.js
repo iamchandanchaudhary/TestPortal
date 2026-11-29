@@ -27,7 +27,7 @@ app.use(async (req, res, next) => {
 
 // Health check
 app.get("/", (req, res) => {
-  res.json({ status: "ok", message: "GATE/UGC NET Practice Platform API" });
+  res.json({ status: "ok", message: "Test Portal API" });
 });
 
 // Routes

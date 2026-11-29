@@ -1,4 +1,4 @@
-# 🎓 GATE & UGC NET Practice Platform - Frontend
+# 🎓 Test Portal - Frontend
 
 <div align="center">
 
@@ -6,7 +6,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.2.1-38B2AC?style=for-the-badge&logo=tailwind-css)
 ![Vite](https://img.shields.io/badge/Vite-7.3.1-646CFF?style=for-the-badge&logo=vite)
 
-**Student-facing web application for GATE and UGC NET exam preparation**
+**Student-facing web application for exam preparation**
 
 </div>
 
@@ -188,4 +188,4 @@ Please refer to the main [README](../README.md) for contribution guidelines.
 
 ## 📜 License
 
-This project is part of the GATE & UGC NET Practice Platform and is licensed under the MIT License.
+This project is part of Test Portal and is licensed under the MIT License.

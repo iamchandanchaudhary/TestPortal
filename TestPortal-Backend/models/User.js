@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema(
     exam: {
       type: String,
       trim: true,
-      default: "GATE CS",
+      default: "",
     },
     year: {
       type: String,

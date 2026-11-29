@@ -10,6 +10,15 @@ import {
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
 
+const examOptions = [
+  { value: 'NEET', label: 'NEET' },
+  { value: 'JEE Main', label: 'JEE Main' },
+  { value: 'JEE Advanced', label: 'JEE Advanced (IIT)' },
+  { value: 'CUET', label: 'CUET' },
+  { value: 'CLAT', label: 'CLAT' },
+  { value: 'Other', label: 'Other exam' },
+];
+
 function ProfilePage() {
   const { user, login } = useAuth();
   const [editing, setEditing] = useState(false);
@@ -23,9 +32,10 @@ function ProfilePage() {
     email: '',
     phone: '',
     college: '',
-    exam: 'GATE CS',
+    exam: '',
     year: '2026',
   });
+  const selectedExam = examOptions.find((option) => option.value === formData.exam);
 
   // Fetch profile data
   useEffect(() => {
@@ -48,7 +58,7 @@ function ProfilePage() {
             email: data.user.email || '',
             phone: data.user.phone || '',
             college: data.user.college || '',
-            exam: data.user.exam || 'GATE CS',
+            exam: data.user.exam || '',
             year: data.user.year || '2026',
           });
         }
@@ -112,7 +122,8 @@ function ProfilePage() {
             name: formData.name,
             phone: formData.phone,
             college: formData.college,
-            exam: formData.exam,
+            // Keep a saved exam outside this list until the user selects a new one.
+            exam: selectedExam?.value,
             year: formData.year,
           }),
         }
@@ -324,21 +335,22 @@ function ProfilePage() {
 
             {/* Exam */}
             <div>
-              <label className="block text-xs lg:text-sm font-medium text-gray-600 mb-1 lg:mb-1.5">Target Exam</label>
+              <label htmlFor="profile-exam" className="block text-xs lg:text-sm font-medium text-gray-600 mb-1 lg:mb-1.5">Target Exam</label>
               {editing ? (
                 <select
+                  id="profile-exam"
                   name="exam"
-                  value={formData.exam}
+                  value={selectedExam?.value ?? ''}
                   onChange={handleChange}
                   className="w-full border border-gray-300 rounded-lg px-3 lg:px-4 py-2 lg:py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 >
-                  <option value="GATE CS">GATE CS</option>
-                  <option value="GATE IT">GATE IT</option>
-                  <option value="UGC NET CS">UGC NET CS</option>
-                  <option value="Both">Both GATE & UGC NET</option>
+                  <option value="" disabled>Select an exam</option>
+                  {examOptions.map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
               ) : (
-                <p className="text-gray-800 text-sm">{formData.exam}</p>
+                <p className="text-gray-800 text-sm">{selectedExam?.label ?? 'Not selected'}</p>
               )}
             </div>
 

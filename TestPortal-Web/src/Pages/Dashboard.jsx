@@ -90,7 +90,7 @@ function Dashboard() {
             Welcome back, {user?.name?.split(' ')[0] || 'User'}!
           </h1>
           <p className="text-gray-500 mt-1 text-sm lg:text-base">
-            Welcome to GATE & UGC NET Practice!
+            Welcome to Test Portal!
           </p>
         </div>
         <Link

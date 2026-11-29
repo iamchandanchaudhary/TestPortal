@@ -85,7 +85,7 @@ function Learning() {
               Guided Preparation Zone
             </span>
             <h1 className="mt-4 text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1e3554] leading-tight">
-              Learning Hub for GATE & UGC NET Preparation
+              Learning Hub for Exam Preparation
             </h1>
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
               Plan your study with structured tracks, weekly targets, and mock-based revision.

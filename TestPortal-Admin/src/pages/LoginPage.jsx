@@ -36,7 +36,7 @@ const LoginPage = () => {
             <FaGraduationCap className="text-white text-xl sm:text-2xl" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Admin Login</h1>
-          <p className="text-gray-500 mt-2 text-sm sm:text-base">GATE & UGC-NET Practice Platform</p>
+          <p className="text-gray-500 mt-2 text-sm sm:text-base">Test Portal</p>
         </div>
 
         {error && (

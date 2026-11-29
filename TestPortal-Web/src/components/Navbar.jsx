@@ -49,11 +49,7 @@ const Navbar = () => {
           <Link to="/" className="flex items-center gap-2 min-w-0">
             <FaGraduationCap className="text-[#01275f] text-2xl sm:text-4xl shrink-0" />
             <h1 className="text-lg sm:text-2xl font-bold text-gray-800 truncate">
-              <span className="inline">GATE & UGC NET </span>
-              {/* <span className="sm:hidden">GATE/UGC</span> */}
-              <span className="hidden sm:inline text-base font-normal text-gray-500">
-                Practice Platform
-              </span>
+              Test Portal
             </h1>
           </Link>
 

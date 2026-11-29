@@ -446,7 +446,7 @@ const RegisteredUsersPage = () => {
                   <div className="min-w-0">
                     <p className="text-gray-500 text-xs sm:text-sm">Target Exam & Year</p>
                     <p className="text-gray-800 font-medium text-sm sm:text-base truncate">
-                      {detailsModal.user.exam || "GATE CS"} - {detailsModal.user.year || "2026"}
+                      {detailsModal.user.exam || "Not selected"} - {detailsModal.user.year || "2026"}
                     </p>
                   </div>
                 </div>

@@ -13,7 +13,7 @@ const HeroSection = () => {
           {/* Left Content */}
           <div className="flex-1 text-center md:text-left">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#2d4363] leading-tight">
-              Ace Your GATE & UGC NET Exams
+              Exams Prepration
             </h1>
             <p className="mt-3 sm:mt-4 text-lg sm:text-xl md:text-2xl text-gray-500 font-semibold">
               Practice. Prepare. Succeed.
@@ -38,9 +38,9 @@ const HeroSection = () => {
 
           {/* Right Illustration */}
           <div className="flex-1 flex justify-center">
-              <div className="w-full h-auto relative z-10">
-                <img src={heroImg} alt="" />
-              </div>
+            <div className="w-full h-auto relative z-10">
+              <img src={heroImg} alt="" />
+            </div>
           </div>
         </div>
       </div>

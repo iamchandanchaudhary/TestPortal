@@ -21,9 +21,9 @@ const stats = [
 const features = [
   {
     icon: HiOutlineAcademicCap,
-    title: 'Exam-Pattern Questions',
+    title: 'Exam-Style Questions',
     description:
-      'Questions curated by experts to match GATE & UGC NET exam patterns, difficulty levels, and marking schemes.',
+      'Build familiarity with exam-style questions and practice at different difficulty levels.',
   },
   {
     icon: HiOutlineChartBar,
@@ -75,17 +75,15 @@ const AboutPage = () => {
             <div className="flex items-center justify-center gap-2 mb-6">
               <FaGraduationCap className="text-4xl" />
               <span className="text-sm font-medium bg-white/20 px-3 py-1 rounded-full">
-                India's Trusted Practice Platform
+                Test Portal
               </span>
             </div>
             <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-6">
-              Empowering Aspirants to
-              <span className="block text-blue-200">Crack GATE & UGC NET</span>
+              Prepare for Your Next Exam
             </h1>
             <p className="text-lg text-blue-100 leading-relaxed max-w-2xl mx-auto">
-              We provide a modern, comprehensive, and free practice environment
-              designed to help you master every topic, build exam confidence, and
-              achieve top scores.
+              Practice with online mock tests, review your results, and see where to
+              focus your study time.
             </p>
           </div>
         </div>
@@ -129,15 +127,15 @@ const AboutPage = () => {
               and intuitive progress tracking to streamline your preparation journey.
             </p>
             <p className="text-gray-600 leading-relaxed">
-              Whether you're targeting GATE for M.Tech admissions and PSU recruitment,
-              or preparing for UGC NET for a career in academia, we're here to support
-              you every step of the way.
+              Whether you're preparing for an entrance exam, a recruitment test, or
+              a school or college exam, use practice tests to build a study routine
+              and measure your progress.
             </p>
           </div>
           <div className="bg-linear-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 md:p-10">
             <div className="space-y-5">
               {[
-                { emoji: '🎯', text: 'Focused, exam-aligned practice for GATE CS & UGC NET' },
+                { emoji: '🎯', text: 'Focused practice with exam-style questions' },
                 { emoji: '📊', text: 'Real-time performance tracking & smart recommendations' },
                 { emoji: '🧠', text: 'Topic-wise & full-length mock tests with detailed solutions' },
                 { emoji: '🚀', text: 'Constantly updated question bank by subject experts' },
@@ -163,8 +161,8 @@ const AboutPage = () => {
               Everything You Need to Succeed
             </h2>
             <p className="text-gray-500 mt-2 max-w-xl mx-auto">
-              Our platform is designed with one goal — to maximize your chances of clearing
-              GATE and UGC NET.
+              Get comfortable working under time limits and use your test results
+              to decide what to review next.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -221,7 +219,7 @@ const AboutPage = () => {
             Ready to Start Your Preparation?
           </h2>
           <p className="text-blue-100 text-lg mb-8">
-            Join thousands of aspirants already using our platform to ace GATE & UGC NET.
+            Create an account to take your first practice test and track your progress.
           </p>
           <div className="flex items-center justify-center gap-4">
             <Link
