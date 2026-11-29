@@ -1,58 +1,16 @@
-import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
 import { FiEdit } from 'react-icons/fi';
-
-import {
-  HiOutlineClipboardList,
-  HiOutlineClock,
-  HiOutlineCheckCircle,
-  HiOutlinePlay,
-} from 'react-icons/hi';
-
+import { HiOutlineClipboardList } from 'react-icons/hi';
+import ActiveTestGrid from '../components/ActiveTestGrid';
 import DashboardLayout from '../components/DashboardLayout';
-
 import { useAuth } from '../context/AuthContext';
+import useActiveTests from '../hooks/useActiveTests';
+import useTestStats from '../hooks/useTestStats';
 
 function Dashboard() {
   const { user, scrollUp } = useAuth();
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/api/tests/user/stats`,
-        {
-          headers: {
-            Authorization: `Bearer ${user?.token}`,
-          },
-        }
-      );
-      const data = await response.json();
-
-      if (data.success) {
-        setStats(data.stats);
-      }
-    } catch (err) {
-      console.error('Fetch stats error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { stats, loading, error } = useTestStats();
+  const { tests, loading: testsLoading, error: testsError } = useActiveTests();
 
   // Format date to relative time
   const getRelativeTime = (dateString) => {
@@ -66,12 +24,6 @@ function Dashboard() {
     if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} days ago`;
     return date.toLocaleDateString();
   };
-
-  // Prepare chart data from performance trend
-  const progressData = stats?.performanceTrend?.map((item) => ({
-    date: new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-    score: item.score,
-  })) || [];
 
   // Recent activity from recent tests
   const recentActivity = stats?.recentTests?.map((test) => ({
@@ -98,58 +50,27 @@ function Dashboard() {
           onClick={scrollUp}
           className="flex items-center justify-center gap-2 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold px-4 lg:px-6 py-2.5 lg:py-3 rounded-lg transition-colors duration-200 text-sm lg:text-base"
         >
-          <HiOutlinePlay className="text-lg" />
-          Start New Test
+          <HiOutlineClipboardList className="text-lg" />
+          View All Tests
         </Link>
       </div>
 
-      {/* Progress Chart */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-6 mb-6 lg:mb-8">
-        <h2 className="text-lg lg:text-xl font-bold text-gray-800 mb-4">Your Progress</h2>
-        {loading ? (
-          <div className="h-[250px] lg:h-[300px] flex items-center justify-center">
-            <p className="text-gray-500">Loading...</p>
-          </div>
-        ) : progressData.length > 0 ? (
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={progressData}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis
-                dataKey="date"
-                tick={{ fontSize: 11 }}
-                angle={0}
-                textAnchor="end"
-                height={50}
-              />
-              <YAxis
-                domain={[0, 100]}
-                ticks={[0, 20, 40, 60, 80, 100]}
-                tick={{ fontSize: 11 }}
-                label={{
-                  value: 'Test Score',
-                  angle: -90,
-                  position: 'insideLeft',
-                  style: { fontSize: 12 },
-                }}
-              />
-              <Tooltip />
-              <Legend />
-              <Bar
-                dataKey="score"
-                name="Test Scores"
-                fill="#3B82F6"
-                radius={[4, 4, 0, 0]}
-                barSize={30}
-              />
-            </BarChart>
-          </ResponsiveContainer>
+      <section aria-labelledby="latest-tests-heading" className="mb-6 lg:mb-8">
+        <h2 id="latest-tests-heading" className="text-lg lg:text-xl font-bold text-gray-800 mb-4">
+          Latest Tests
+        </h2>
+        {testsLoading ? (
+          <p className="text-gray-500 py-4">Loading tests...</p>
+        ) : testsError ? (
+          <p role="alert" className="text-red-700 py-4">{testsError}</p>
+        ) : tests.length > 0 ? (
+          <ActiveTestGrid tests={tests.slice(0, 6)} />
         ) : (
-          <div className="h-[250px] lg:h-[300px] flex flex-col items-center justify-center">
-            <HiOutlineClipboardList className="text-4xl lg:text-5xl text-gray-300 mb-3" />
-            <p className="text-gray-500 text-sm lg:text-base text-center px-4">No test data yet. Take a test to see your progress!</p>
-          </div>
+          <p className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-gray-500">
+            No practice tests are available right now.
+          </p>
         )}
-      </div>
+      </section>
 
       {/* Recent Activity */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-6">
@@ -158,6 +79,8 @@ function Dashboard() {
         </h2>
         {loading ? (
           <p className="text-gray-500 py-4">Loading...</p>
+        ) : error ? (
+          <p role="alert" className="text-red-700 py-4">{error}</p>
         ) : recentActivity.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {recentActivity.map((activity) => (

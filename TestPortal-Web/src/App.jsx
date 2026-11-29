@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Navbar from './components/Navbar';
 import HomePage from './Pages/HomePage';
 import Dashboard from './Pages/Dashboard';
+import ProgressPage from './Pages/ProgressPage';
 import LoginPage from './Pages/LoginPage';
 import SignupPage from './Pages/SignupPage';
 import MyTestsPage from './Pages/MyTestsPage';
@@ -45,10 +46,18 @@ function AppRoutes() {
           }
         />
         <Route
-          path="/my-tests"
+          path="/tests"
           element={
             <ProtectedRoute>
               <MyTestsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/progress"
+          element={
+            <ProtectedRoute>
+              <ProgressPage />
             </ProtectedRoute>
           }
         />

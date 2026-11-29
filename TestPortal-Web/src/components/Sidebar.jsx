@@ -13,9 +13,10 @@ import { useAuth } from '../context/AuthContext';
 
 const sidebarItems = [
   { label: 'Dashboard', icon: HiOutlineViewGrid, path: '/dashboard' },
-  { label: 'My Tests', icon: HiOutlineClipboardList, path: '/my-tests' },
-  { label: 'Performance Reports', icon: HiOutlineChartBar, path: '/reports' },
-  { label: 'Learning Guide', icon: HiOutlineBookOpen, path: '/learning' },
+  { label: 'Tests', icon: HiOutlineClipboardList, path: '/tests' },
+  { label: 'Progress', icon: HiOutlineClipboardList, path: '/progress' },
+  { label: 'Reports', icon: HiOutlineChartBar, path: '/reports' },
+  { label: 'Learning', icon: HiOutlineBookOpen, path: '/learning' },
 ];
 
 function Sidebar({ isOpen, onClose }) {
@@ -47,16 +48,15 @@ function Sidebar({ isOpen, onClose }) {
 
       {/* Sidebar */}
       <aside
-        className={`w-64 lg:w-56 bg-[#bbdcfc] shadow-md border-r border-gray-200 flex flex-col justify-between fixed top-16 bottom-0 left-0 z-40 transform transition-transform duration-300 ease-in-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        }`}
+        className={`w-64 lg:w-56 bg-[#bbdcfc] shadow-md border-r border-gray-200 flex flex-col justify-between fixed top-16 bottom-0 left-0 z-40 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          }`}
       >
         {/* Close button for mobile */}
         <button
           onClick={onClose}
           className="lg:hidden absolute top-1/2 right-0 bg-gray-100 py-4 pl-2 cursor-pointer rounded-s-md"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className='h-4 fill-gray-500' viewBox="0 -960 960 960"><path d="M400-80 0-480l400-400 71 71-329 329 329 329-71 71Z"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" className='h-4 fill-gray-500' viewBox="0 -960 960 960"><path d="M400-80 0-480l400-400 71 71-329 329 329 329-71 71Z" /></svg>
         </button>
 
         <nav className="flex flex-col py-4 mt-2 lg:mt-0">
@@ -66,12 +66,11 @@ function Sidebar({ isOpen, onClose }) {
               <Link
                 key={item.label}
                 to={item.path}
-                onClick={() => {handleNavClick(); scrollUp()}}
-                className={`flex items-center gap-3 px-6 py-3 border-l-4 text-sm font-medium transition-colors duration-150 ${
-                  isActive
-                    ? 'text-[#3475d9] bg-linear-to-r from-[#dcecff] via-[#eef4ff] to-[#f3efff] border-[#3475d9]'
-                    : 'text-gray-900 hover:bg-gray-50/40 border-transparent'
-                }`}
+                onClick={() => { handleNavClick(); scrollUp() }}
+                className={`flex items-center gap-3 px-6 py-3 border-l-4 text-sm font-medium transition-colors duration-150 ${isActive
+                  ? 'text-[#3475d9] bg-linear-to-r from-[#dcecff] via-[#eef4ff] to-[#f3efff] border-[#3475d9]'
+                  : 'text-gray-900 hover:bg-gray-50/40 border-transparent'
+                  }`}
               >
                 <item.icon className="text-lg" />
                 {item.label}
@@ -84,12 +83,11 @@ function Sidebar({ isOpen, onClose }) {
         <div className="border-t border-gray-500/70 py-4">
           <Link
             to="/profile"
-            onClick={() => {handleNavClick(); scrollUp()}}
-            className={`flex items-center gap-3 px-6 py-3 border-l-4 text-sm font-medium transition-colors duration-150 ${
-              location.pathname === '/profile'
-                ? 'text-[#3475d9] bg-blue-50 border-[#3475d9]'
-                : 'text-gray-900 hover:bg-gray-50/40 border-transparent'
-            }`}
+            onClick={() => { handleNavClick(); scrollUp() }}
+            className={`flex items-center gap-3 px-6 py-3 border-l-4 text-sm font-medium transition-colors duration-150 ${location.pathname === '/profile'
+              ? 'text-[#3475d9] bg-blue-50 border-[#3475d9]'
+              : 'text-gray-900 hover:bg-gray-50/40 border-transparent'
+              }`}
           >
             <HiOutlineUser className="text-lg" />
             Profile

@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
+    "start": "pm2 start index.js -i max -f --name 'dev_backend'",
+    "kill": "pm2 kill dev_backend",
+    "logs": "pm2 log dev_backend",
+    "restart": "pm2 restart dev_backend",
+    "start:dev": "nodemon index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

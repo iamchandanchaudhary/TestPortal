@@ -191,7 +191,7 @@ const AddTestPage = () => {
                 value={testName}
                 onChange={(e) => setTestName(e.target.value)}
                 className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition text-sm"
-                placeholder="e.g., GATE CS Mock Test 1"
+                placeholder="e.g., Mock Test 1"
               />
             </div>
 
@@ -294,11 +294,10 @@ const AddTestPage = () => {
                       <button
                         type="button"
                         onClick={() => handleCorrectAnswerChange(qIndex, oIndex)}
-                        className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold transition text-sm shrink-0 ${
-                          question.correctAnswer === oIndex
+                        className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold transition text-sm shrink-0 ${question.correctAnswer === oIndex
                             ? "bg-green-600 text-white"
                             : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-300"
-                        }`}
+                          }`}
                       >
                         {String.fromCharCode(65 + oIndex)}
                       </button>

@@ -59,7 +59,7 @@ function TestReportPage() {
         </div>
         <div className="flex gap-3">
           <Link
-            to="/my-tests"
+            to="/tests"
             className="flex items-center justify-center gap-2 px-4 lg:px-5 py-2 lg:py-2.5 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-100 transition-colors text-sm"
           >
             <HiOutlineArrowLeft />
@@ -147,13 +147,12 @@ function TestReportPage() {
               <div key={q.id || idx} className="px-4 lg:px-6 py-4 lg:py-5">
                 <div className="flex items-start gap-3 mb-3">
                   <span
-                    className={`mt-1 shrink-0 ${
-                      isCorrect
+                    className={`mt-1 shrink-0 ${isCorrect
                         ? 'text-green-500'
                         : wasAnswered
-                        ? 'text-red-500'
-                        : 'text-gray-400'
-                    }`}
+                          ? 'text-red-500'
+                          : 'text-gray-400'
+                      }`}
                   >
                     {isCorrect ? (
                       <HiOutlineCheckCircle className="text-lg lg:text-xl" />
