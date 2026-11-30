@@ -2,7 +2,7 @@ import React from 'react';
 import HeroSection from '../components/HeroSection';
 import Features from '../components/Features';
 
-const HomePage = () => {
+const Home = () => {
   return (
     <main>
       <HeroSection />
@@ -11,4 +11,4 @@ const HomePage = () => {
   );
 };
 
-export default HomePage;
+export default Home;

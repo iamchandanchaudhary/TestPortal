@@ -20,7 +20,7 @@ const examOptions = [
   { value: 'Other', label: 'Other exam' },
 ];
 
-function ProfilePage() {
+function Profile() {
   const { user, login } = useAuth();
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -367,4 +367,4 @@ function ProfilePage() {
   );
 }
 
-export default ProfilePage;
+export default Profile;

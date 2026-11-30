@@ -9,12 +9,14 @@ import {
   HiOutlineBookOpen,
   HiX,
 } from 'react-icons/hi';
+import { MdOutlineQuiz } from 'react-icons/md';
 import { useAuth } from '../context/AuthContext';
 
 const sidebarItems = [
   { label: 'Dashboard', icon: HiOutlineViewGrid, path: '/dashboard' },
-  { label: 'Tests', icon: HiOutlineClipboardList, path: '/tests' },
-  { label: 'Progress', icon: HiOutlineClipboardList, path: '/progress' },
+  { label: 'Quiz Lists', icon: MdOutlineQuiz, path: '/quiz-list' },
+  { label: 'Test Results', icon: HiOutlineClipboardList, path: '/test-results' },
+  // { label: 'Progress', icon: HiOutlineClipboardList, path: '/progress' },
   { label: 'Reports', icon: HiOutlineChartBar, path: '/reports' },
   { label: 'Learning', icon: HiOutlineBookOpen, path: '/learning' },
 ];

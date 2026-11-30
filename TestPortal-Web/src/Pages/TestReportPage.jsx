@@ -59,14 +59,14 @@ function TestReportPage() {
         </div>
         <div className="flex gap-3">
           <Link
-            to="/tests"
+            to="/test-lists"
             className="flex items-center justify-center gap-2 px-4 lg:px-5 py-2 lg:py-2.5 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-100 transition-colors text-sm"
           >
             <HiOutlineArrowLeft />
             <span className="hidden sm:inline">My Tests</span>
           </Link>
           <Link
-            to="/start-test"
+            to="/quiz-list"
             className="flex items-center justify-center gap-2 bg-[#3475d9] hover:bg-blue-700 text-white font-semibold px-4 lg:px-5 py-2 lg:py-2.5 rounded-lg transition-colors text-sm"
           >
             <HiOutlineRefresh />
@@ -148,10 +148,10 @@ function TestReportPage() {
                 <div className="flex items-start gap-3 mb-3">
                   <span
                     className={`mt-1 shrink-0 ${isCorrect
-                        ? 'text-green-500'
-                        : wasAnswered
-                          ? 'text-red-500'
-                          : 'text-gray-400'
+                      ? 'text-green-500'
+                      : wasAnswered
+                        ? 'text-red-500'
+                        : 'text-gray-400'
                       }`}
                   >
                     {isCorrect ? (

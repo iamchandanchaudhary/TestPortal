@@ -12,7 +12,7 @@ import { HiOutlineClipboardList } from 'react-icons/hi';
 import DashboardLayout from '../components/DashboardLayout';
 import useTestStats from '../hooks/useTestStats';
 
-export default function ProgressPage() {
+export default function Progress() {
   const { stats, loading, error } = useTestStats();
 
   // Prepare chart data from performance trend
@@ -26,7 +26,7 @@ export default function ProgressPage() {
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-6">
         <h1 className="text-2xl lg:text-3xl font-bold text-gray-800 mb-4">Your Progress</h1>
         {loading ? (
-          <div className="h-[250px] lg:h-[300px] flex items-center justify-center">
+          <div className="h-62.5 lg:h-75 flex items-center justify-center">
             <p className="text-gray-500">Loading...</p>
           </div>
         ) : error ? (
@@ -65,7 +65,7 @@ export default function ProgressPage() {
             </BarChart>
           </ResponsiveContainer>
         ) : (
-          <div className="h-[250px] lg:h-[300px] flex flex-col items-center justify-center">
+          <div className="h-62.5 lg:h-75 flex flex-col items-center justify-center">
             <HiOutlineClipboardList className="text-4xl lg:text-5xl text-gray-300 mb-3" />
             <p className="text-gray-500 text-sm lg:text-base text-center px-4">No test data yet. Take a test to see your progress!</p>
           </div>

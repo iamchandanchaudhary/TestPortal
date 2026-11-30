@@ -11,7 +11,7 @@ import useActiveTests from '../hooks/useActiveTests';
 
 const subjectKey = (name) => name.trim().toLowerCase();
 
-function StartTestPage() {
+function QuizList() {
   const { tests, loading, error } = useActiveTests();
   const [searchTerm, setSearchTerm] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -122,4 +122,4 @@ function StartTestPage() {
   );
 }
 
-export default StartTestPage;
+export default QuizList;

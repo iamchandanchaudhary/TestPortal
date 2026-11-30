@@ -47,7 +47,7 @@ function formatDate(dateString) {
   });
 }
 
-function MyTestsPage() {
+function TestResults() {
   const { user } = useAuth();
   const [testResults, setTestResults] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -95,7 +95,7 @@ function MyTestsPage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex items-center justify-center min-h-100">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#3475d9]"></div>
         </div>
       </DashboardLayout>
@@ -107,11 +107,11 @@ function MyTestsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 lg:mb-8 gap-4">
         <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-gray-800">My Tests</h1>
+          <h1 className="text-2xl lg:text-3xl font-bold text-gray-800">Test Results</h1>
           <p className="text-gray-500 mt-1 text-sm lg:text-base">View and manage all your practice tests</p>
         </div>
         <Link
-          to="/start-test"
+          to="/quiz-list"
           className="bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold px-4 lg:px-6 py-2.5 lg:py-3 rounded-lg flex items-center justify-center gap-2 transition-colors duration-200 text-sm lg:text-base"
         >
           <HiOutlinePlay className="text-lg" />
@@ -158,7 +158,7 @@ function MyTestsPage() {
           <h3 className="text-lg font-semibold text-gray-700 mb-2">No Tests Taken Yet</h3>
           <p className="text-gray-500 mb-4">Start taking tests to see your results here.</p>
           <Link
-            to="/start-test"
+            to="/quiz-list"
             className="inline-flex items-center gap-2 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold px-6 py-3 rounded-lg transition-colors"
           >
             <HiOutlinePlay />
@@ -249,4 +249,4 @@ function MyTestsPage() {
   );
 }
 
-export default MyTestsPage;
+export default TestResults;

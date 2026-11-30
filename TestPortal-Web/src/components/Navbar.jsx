@@ -43,7 +43,7 @@ const Navbar = () => {
 
   return (
     <nav className="bg-linear-to-r from-[#bbdcfc] via-[#e9e4fc] to-[#d6d6fe] shadow-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div className="max-w-8xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 min-w-0">
@@ -205,7 +205,7 @@ const Navbar = () => {
                       onClick={handleLogout}
                       className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-red-600 border border-red-200 hover:border-red-400 rounded-lg bg-red-50 transition-colors duration-200 w-full"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" className='w-5 h-5 fill-red-600' viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" className='w-5 h-5 fill-red-600' viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z" /></svg>
                       Logout
                     </button>
                   </>

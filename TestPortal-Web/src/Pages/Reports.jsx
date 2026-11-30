@@ -25,7 +25,7 @@ import useTestStats from '../hooks/useTestStats';
 
 const COLORS = ['#22c55e', '#ef4444', '#9ca3af'];
 
-function ReportsPage() {
+function Reports() {
   const { stats, loading, error } = useTestStats();
 
   if (loading) {
@@ -54,15 +54,15 @@ function ReportsPage() {
   const totalAnswered = stats?.totalCorrect + stats?.totalWrong + stats?.totalUnanswered || 0;
   const accuracyData = hasData
     ? [
-        { name: 'Correct', value: Math.round((stats.totalCorrect / totalAnswered) * 100) || 0 },
-        { name: 'Incorrect', value: Math.round((stats.totalWrong / totalAnswered) * 100) || 0 },
-        { name: 'Unattempted', value: Math.round((stats.totalUnanswered / totalAnswered) * 100) || 0 },
-      ]
+      { name: 'Correct', value: Math.round((stats.totalCorrect / totalAnswered) * 100) || 0 },
+      { name: 'Incorrect', value: Math.round((stats.totalWrong / totalAnswered) * 100) || 0 },
+      { name: 'Unattempted', value: Math.round((stats.totalUnanswered / totalAnswered) * 100) || 0 },
+    ]
     : [
-        { name: 'Correct', value: 0 },
-        { name: 'Incorrect', value: 0 },
-        { name: 'Unattempted', value: 0 },
-      ];
+      { name: 'Correct', value: 0 },
+      { name: 'Incorrect', value: 0 },
+      { name: 'Unattempted', value: 0 },
+    ];
 
   // Calculate improvement (difference between first and last test)
   const improvement = hasData && stats.performanceTrend.length >= 2
@@ -72,11 +72,11 @@ function ReportsPage() {
   // Subject-wise performance for bar chart
   const subjectPerformance = hasData
     ? (stats.subjectPerformance || []).map((s) => ({
-        subject: s.subject.length > 16 ? s.subject.substring(0, 16) + '...' : s.subject,
-        fullSubject: s.subject,
-        avgScore: s.avgScore,
-        testsTaken: s.testsTaken,
-      }))
+      subject: s.subject.length > 16 ? s.subject.substring(0, 16) + '...' : s.subject,
+      fullSubject: s.subject,
+      avgScore: s.avgScore,
+      testsTaken: s.testsTaken,
+    }))
     : [];
 
   return (
@@ -235,4 +235,4 @@ function ReportsPage() {
   );
 }
 
-export default ReportsPage;
+export default Reports;

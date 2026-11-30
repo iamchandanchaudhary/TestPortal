@@ -2,22 +2,22 @@ import React from 'react';
 import { Toaster } from 'react-hot-toast';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import HomePage from './Pages/HomePage';
+import Home from './Pages/Home';
 import Dashboard from './Pages/Dashboard';
-import ProgressPage from './Pages/ProgressPage';
+import Progress from './Pages/Progress';
 import LoginPage from './Pages/LoginPage';
 import SignupPage from './Pages/SignupPage';
-import MyTestsPage from './Pages/MyTestsPage';
-import ReportsPage from './Pages/ReportsPage';
-import ProfilePage from './Pages/ProfilePage';
+import Reports from './Pages/Reports';
+import Profile from './Pages/Profile';
 import AboutPage from './Pages/AboutPage';
 import ContactPage from './Pages/ContactPage';
-import StartTestPage from './Pages/StartTestPage';
-import TestPage from './Pages/TestPage';
+import QuizList from './Pages/QuizList';
+import TestResults from './Pages/TestResults';
 import TestReportPage from './Pages/TestReportPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import "./App.css";
 import Learning from './Pages/Learning';
+import TestPage from './Pages/TestPage';
 
 export const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
@@ -33,7 +33,7 @@ function AppRoutes() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<Home />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/about" element={<AboutPage />} />
@@ -47,10 +47,10 @@ function AppRoutes() {
           }
         />
         <Route
-          path="/tests"
+          path="/test-results"
           element={
             <ProtectedRoute>
-              <MyTestsPage />
+              <TestResults />
             </ProtectedRoute>
           }
         />
@@ -58,7 +58,7 @@ function AppRoutes() {
           path="/progress"
           element={
             <ProtectedRoute>
-              <ProgressPage />
+              <Progress />
             </ProtectedRoute>
           }
         />
@@ -66,7 +66,7 @@ function AppRoutes() {
           path="/reports"
           element={
             <ProtectedRoute>
-              <ReportsPage />
+              <Reports />
             </ProtectedRoute>
           }
         />
@@ -74,15 +74,15 @@ function AppRoutes() {
           path="/profile"
           element={
             <ProtectedRoute>
-              <ProfilePage />
+              <Profile />
             </ProtectedRoute>
           }
         />
         <Route
-          path="/start-test"
+          path="/quiz-list"
           element={
             <ProtectedRoute>
-              <StartTestPage />
+              <QuizList />
             </ProtectedRoute>
           }
         />

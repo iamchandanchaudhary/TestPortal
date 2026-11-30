@@ -58,7 +58,7 @@ function Dashboard() {
           </p>
         </div>
         <Link
-          to="/start-test"
+          to="/quiz-list"
           onClick={scrollUp}
           className="flex items-center justify-center gap-2 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold px-4 lg:px-6 py-2.5 lg:py-3 rounded-lg transition-colors duration-200 text-sm lg:text-base"
         >
@@ -82,7 +82,7 @@ function Dashboard() {
               return (
                 <li key={_id} className="min-w-0">
                   <Link
-                    to={{ pathname: '/start-test', search: new URLSearchParams({ subject: name }).toString() }}
+                    to={{ pathname: '/quiz-list', search: new URLSearchParams({ subject: name }).toString() }}
                     onClick={scrollUp}
                     className="flex h-full items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:p-5"
                   >
