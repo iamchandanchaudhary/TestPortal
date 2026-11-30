@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   BarChart,
   Bar,
@@ -21,11 +22,13 @@ import {
   HiOutlineCheckCircle,
 } from 'react-icons/hi';
 import DashboardLayout from '../components/DashboardLayout';
+import { useAuth } from '../context/AuthContext';
 import useTestStats from '../hooks/useTestStats';
 
 const COLORS = ['#22c55e', '#ef4444', '#9ca3af'];
 
 function Reports() {
+  const { user, scrollUp } = useAuth();
   const { stats, loading, error } = useTestStats();
 
   if (loading) {
@@ -92,9 +95,13 @@ function Reports() {
       {!hasData ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 lg:p-12 text-center">
           <HiOutlineClipboardList className="text-5xl lg:text-6xl text-gray-300 mx-auto mb-4" />
-          <h2 className="text-lg lg:text-xl font-bold text-gray-800 mb-2">No Test Data Yet</h2>
+          <h2 className="text-lg lg:text-xl font-bold text-gray-800 mb-2">
+            {user ? 'No Test Data Yet' : 'View Your Performance Reports'}
+          </h2>
           <p className="text-gray-500 text-sm lg:text-base">
-            Take some tests to see your performance analysis and reports here.
+            {user ? 'Take some tests to see your performance analysis and reports here.' : (
+              <><Link to="/login" onClick={scrollUp} className="font-semibold text-[#01275f] underline">Sign in</Link> to view your scores and track your progress.</>
+            )}
           </p>
         </div>
       ) : (

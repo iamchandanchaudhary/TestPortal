@@ -51,10 +51,10 @@ function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 lg:mb-8 gap-4">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold text-gray-800">
-            Welcome back, {user?.name?.split(' ')[0] || 'User'}!
+            {user?.name ? `Welcome back, ${user.name.split(' ')[0]}!` : 'Welcome to Test Portal!'}
           </h1>
           <p className="text-gray-500 mt-1 text-sm lg:text-base">
-            Welcome to Test Portal!
+            {user ? 'Welcome to Test Portal!' : 'Browse practice tests by subject.'}
           </p>
         </div>
         <Link
@@ -116,6 +116,10 @@ function Dashboard() {
         </h2>
         {loading ? (
           <p className="text-gray-500 py-4">Loading...</p>
+        ) : !user ? (
+          <p className="py-4 text-sm text-gray-600">
+            <Link to="/login" onClick={scrollUp} className="font-semibold text-[#01275f] underline">Sign in</Link> to see your recent activity.
+          </p>
         ) : error ? (
           <p className="py-4 text-gray-600">Test statistics are unavailable.</p>
         ) : recentActivity.length > 0 ? (

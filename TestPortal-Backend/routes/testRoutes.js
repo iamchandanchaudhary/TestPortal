@@ -29,6 +29,7 @@ router.get("/user/results", userAuth, getUserTestResults);
 router.get("/user/stats", userAuth, getUserTestStats);
 
 // Public routes (for users/frontend)
+router.get("/public/subjects", listSubjects);
 router.get("/public/active", getActiveTests);
 router.get("/public/:id", getTestForAttempt);
 router.post("/public/:id/submit", optionalUserAuth, submitTest);

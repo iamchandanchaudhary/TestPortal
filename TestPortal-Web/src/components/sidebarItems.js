@@ -11,5 +11,5 @@ export const sidebarItems = [
   { label: 'Quiz Lists', icon: MdOutlineQuiz, path: '/quiz-list' },
   { label: 'Test Results', icon: HiOutlineClipboardList, path: '/test-results' },
   { label: 'Reports', icon: HiOutlineChartBar, path: '/reports' },
-  { label: 'Learning', icon: HiOutlineBookOpen, path: '/learning' },
+  { label: 'Learning', icon: HiOutlineBookOpen, path: '/learning', requiresLogin: true },
 ];

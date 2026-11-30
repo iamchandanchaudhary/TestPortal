@@ -1,6 +1,6 @@
 import React from 'react';
 import { Toaster } from 'react-hot-toast';
-import { BrowserRouter as Router, Routes, Route, Navigate, useMatch } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import MobileMenu from './components/MobileMenu';
 import Home from './Pages/Home';
@@ -30,12 +30,8 @@ const ProtectedRoute = ({ children }) => {
 };
 
 function AppRoutes() {
-  const { user } = useAuth();
-  const isTakingTest = useMatch('/test/:testId');
-  const showMobileMenu = user && !isTakingTest;
-
   return (
-    <div className={`min-h-screen bg-white ${showMobileMenu ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>
+    <div className="min-h-screen bg-white pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -43,22 +39,10 @@ function AppRoutes() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/test-results"
-          element={
-            <ProtectedRoute>
-              <TestResults />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/quiz-list" element={<QuizList />} />
+        <Route path="/test-results" element={<TestResults />} />
+        <Route path="/reports" element={<Reports />} />
         <Route
           path="/progress"
           element={
@@ -68,26 +52,10 @@ function AppRoutes() {
           }
         />
         <Route
-          path="/reports"
-          element={
-            <ProtectedRoute>
-              <Reports />
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/profile"
           element={
             <ProtectedRoute>
               <Profile />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/quiz-list"
-          element={
-            <ProtectedRoute>
-              <QuizList />
             </ProtectedRoute>
           }
         />
@@ -117,7 +85,7 @@ function AppRoutes() {
           }
         />
       </Routes>
-      {showMobileMenu && <MobileMenu />}
+      <MobileMenu />
     </div>
   );
 }

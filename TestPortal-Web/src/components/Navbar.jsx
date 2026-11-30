@@ -20,10 +20,7 @@ const publicNavigation = [
   { label: 'Contact Us', icon: HiOutlineMail, path: '/contact' },
 ];
 
-const signedInNavigation = [
-  ...sidebarItems,
-  { label: 'Profile', icon: HiOutlineUser, path: '/profile' },
-];
+const profileLink = { label: 'Profile', icon: HiOutlineUser, path: '/profile' };
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -32,7 +29,11 @@ const Navbar = () => {
 
   const { user, logout, scrollUp } = useAuth();
   const navigate = useNavigate();
-  const mobileNavigation = user ? [...publicNavigation, ...signedInNavigation] : publicNavigation;
+  const mobileNavigation = [
+    ...publicNavigation,
+    ...sidebarItems.filter(({ requiresLogin }) => user || !requiresLogin),
+    ...(user ? [profileLink] : []),
+  ];
 
   const handleLogout = () => {
     logout();

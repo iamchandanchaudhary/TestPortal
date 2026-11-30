@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 
+const emptyStats = { stats: null, loading: false, error: '' };
+
 export default function useTestStats() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const token = user?.token;
-  const [state, setState] = useState({ stats: null, loading: true, error: '' });
+  const [state, setState] = useState(null);
 
   useEffect(() => {
+    if (!token) return;
     const controller = new AbortController();
 
     async function loadStats() {
@@ -24,11 +27,13 @@ export default function useTestStats() {
           throw new Error('Failed to load test statistics.');
         }
 
-        setState({ stats: data.stats, loading: false, error: '' });
+        if (!controller.signal.aborted) {
+          setState({ ...emptyStats, token, stats: data.stats });
+        }
       } catch {
         if (!controller.signal.aborted) {
           const message = 'Unable to load test statistics. Please try again.';
-          setState({ stats: null, loading: false, error: message });
+          setState({ ...emptyStats, token, error: message });
           toast.error(message, { id: 'load-test-stats' });
         }
       }
@@ -38,5 +43,6 @@ export default function useTestStats() {
     return () => controller.abort();
   }, [token]);
 
-  return state;
+  if (authLoading || (token && state?.token !== token)) return { ...emptyStats, loading: true };
+  return token ? state : emptyStats;
 }

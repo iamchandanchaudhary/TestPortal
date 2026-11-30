@@ -48,43 +48,43 @@ function formatDate(dateString) {
 }
 
 function TestResults() {
-  const { user } = useAuth();
-  const [testResults, setTestResults] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const { user, loading: authLoading, scrollUp } = useAuth();
+  const token = user?.token;
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
-    fetchTestResults();
-  }, []);
+    if (!token) return;
+    const controller = new AbortController();
 
-  const fetchTestResults = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/api/tests/user/results`,
-        {
-          headers: {
-            Authorization: `Bearer ${user?.token}`,
-          },
+    async function fetchTestResults() {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/tests/user/results`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Unable to load test results.');
         }
-      );
-
-      const data = await response.json();
-
-      if (data.success) {
-        setTestResults(data.results || []);
-      } else {
-        setLoadFailed(true);
-        toast.error(data.message || 'Failed to fetch test results', { id: 'load-test-results' });
+        if (!controller.signal.aborted) {
+          setResult({ token, tests: data.results || [], failed: false });
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setResult({ token, tests: [], failed: true });
+          toast.error(error.message || 'Unable to load test results.', { id: 'load-test-results' });
+        }
       }
-    } catch (err) {
-      console.error('Error fetching test results:', err);
-      setLoadFailed(true);
-      toast.error('Unable to load test results.', { id: 'load-test-results' });
-    } finally {
-      setLoading(false);
     }
-  };
+
+    fetchTestResults();
+    return () => controller.abort();
+  }, [token]);
+
+  const currentResult = token && result?.token === token ? result : null;
+  const loading = authLoading || (token && !currentResult);
+  const testResults = currentResult?.tests || [];
+  const loadFailed = currentResult?.failed;
 
   const totalTests = testResults.length;
   const completedTests = testResults.length;
@@ -120,37 +120,47 @@ function TestResults() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6 mb-6 lg:mb-8">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-5 flex items-center gap-4">
-          <div className="bg-blue-100 p-2.5 lg:p-3 rounded-lg">
-            <HiOutlineClipboardList className="text-xl lg:text-2xl text-[#3475d9]" />
+      {user && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6 mb-6 lg:mb-8">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-5 flex items-center gap-4">
+            <div className="bg-blue-100 p-2.5 lg:p-3 rounded-lg">
+              <HiOutlineClipboardList className="text-xl lg:text-2xl text-[#3475d9]" />
+            </div>
+            <div>
+              <p className="text-xl lg:text-2xl font-bold text-gray-800">{totalTests}</p>
+              <p className="text-xs lg:text-sm text-gray-500">Total Tests</p>
+            </div>
           </div>
-          <div>
-            <p className="text-xl lg:text-2xl font-bold text-gray-800">{totalTests}</p>
-            <p className="text-xs lg:text-sm text-gray-500">Total Tests</p>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-5 flex items-center gap-4">
+            <div className="bg-green-100 p-2.5 lg:p-3 rounded-lg">
+              <HiOutlineCheckCircle className="text-xl lg:text-2xl text-green-600" />
+            </div>
+            <div>
+              <p className="text-xl lg:text-2xl font-bold text-gray-800">{completedTests}</p>
+              <p className="text-xs lg:text-sm text-gray-500">Completed</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-5 flex items-center gap-4">
+            <div className="bg-yellow-100 p-2.5 lg:p-3 rounded-lg">
+              <HiOutlineClock className="text-xl lg:text-2xl text-yellow-600" />
+            </div>
+            <div>
+              <p className="text-xl lg:text-2xl font-bold text-gray-800">{avgScore}%</p>
+              <p className="text-xs lg:text-sm text-gray-500">Avg Score</p>
+            </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-5 flex items-center gap-4">
-          <div className="bg-green-100 p-2.5 lg:p-3 rounded-lg">
-            <HiOutlineCheckCircle className="text-xl lg:text-2xl text-green-600" />
-          </div>
-          <div>
-            <p className="text-xl lg:text-2xl font-bold text-gray-800">{completedTests}</p>
-            <p className="text-xs lg:text-sm text-gray-500">Completed</p>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-5 flex items-center gap-4">
-          <div className="bg-yellow-100 p-2.5 lg:p-3 rounded-lg">
-            <HiOutlineClock className="text-xl lg:text-2xl text-yellow-600" />
-          </div>
-          <div>
-            <p className="text-xl lg:text-2xl font-bold text-gray-800">{avgScore}%</p>
-            <p className="text-xs lg:text-sm text-gray-500">Avg Score</p>
-          </div>
-        </div>
-      </div>
+      )}
 
-      {loadFailed ? (
+      {!user ? (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
+          <HiOutlineClipboardList aria-hidden="true" className="text-5xl text-gray-300 mx-auto mb-4" />
+          <h2 className="text-lg font-semibold text-gray-700 mb-2">View Your Test History</h2>
+          <p className="text-gray-500">
+            <Link to="/login" onClick={scrollUp} className="font-semibold text-[#01275f] underline">Sign in</Link> to see your completed tests and scores.
+          </p>
+        </div>
+      ) : loadFailed ? (
         <p className="py-4 text-sm text-gray-600">Unable to load test results.</p>
       ) : testResults.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
