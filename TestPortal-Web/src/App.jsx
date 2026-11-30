@@ -1,7 +1,8 @@
 import React from 'react';
 import { Toaster } from 'react-hot-toast';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useMatch } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import MobileMenu from './components/MobileMenu';
 import Home from './Pages/Home';
 import Dashboard from './Pages/Dashboard';
 import Progress from './Pages/Progress';
@@ -29,8 +30,12 @@ const ProtectedRoute = ({ children }) => {
 };
 
 function AppRoutes() {
+  const { user } = useAuth();
+  const isTakingTest = useMatch('/test/:testId');
+  const showMobileMenu = user && !isTakingTest;
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className={`min-h-screen bg-white ${showMobileMenu ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -112,6 +117,7 @@ function AppRoutes() {
           }
         />
       </Routes>
+      {showMobileMenu && <MobileMenu />}
     </div>
   );
 }

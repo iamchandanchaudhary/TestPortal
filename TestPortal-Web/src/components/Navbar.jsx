@@ -76,7 +76,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-8">
             {publicNavigation.map(({ path, label }) => (
               <NavLink key={path} to={path} className={navLinkClass} onClick={scrollUp}>
                 {label}
@@ -85,7 +85,7 @@ const Navbar = () => {
           </div>
 
           {/* Auth Buttons */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             {user ? (
               <div ref={profileDropdownRef} className="relative cursor-pointer">
                 <span onClick={() => setProfileDropdown(!profileDropdown)} className="flex items-center gap-2">
@@ -173,7 +173,7 @@ const Navbar = () => {
             aria-label={isMenuOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
-            className="md:hidden text-gray-700 text-2xl p-1 cursor-pointer"
+            className="lg:hidden text-gray-700 text-2xl p-1 cursor-pointer"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <HiX /> : <HiMenu />}
@@ -184,7 +184,7 @@ const Navbar = () => {
         {isMenuOpen && (
           <div
             id="mobile-navigation"
-            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto bg-linear-to-r from-[#bbdcfc] via-[#e9e4fc] to-[#d6d6fe] px-3 pb-4 shadow-md sm:px-6 md:hidden"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto bg-linear-to-r from-[#bbdcfc] via-[#e9e4fc] to-[#d6d6fe] px-3 pb-4 shadow-md sm:px-6 lg:hidden"
           >
             <div className="flex flex-col gap-3 pt-2 px-2">
               {mobileNavigation.map(({ path, label, icon: Icon }) => (
