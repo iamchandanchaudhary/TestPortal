@@ -12,6 +12,7 @@ const {
   getUserTestResults,
   getUserTestStats,
 } = require("../controllers/testController");
+const { listSubjects } = require("../controllers/subjectController");
 const adminAuth = require("../middleware/adminAuth");
 const { userAuth, optionalUserAuth } = require("../middleware/userAuth");
 
@@ -23,6 +24,7 @@ router.put("/:id", adminAuth, updateTest);
 router.delete("/:id", adminAuth, deleteTest);
 
 // User routes (protected)
+router.get("/user/subjects", userAuth, listSubjects);
 router.get("/user/results", userAuth, getUserTestResults);
 router.get("/user/stats", userAuth, getUserTestStats);
 

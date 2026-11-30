@@ -1,16 +1,28 @@
 import { Link } from 'react-router-dom';
 import { FiEdit } from 'react-icons/fi';
 import { HiOutlineClipboardList } from 'react-icons/hi';
-import ActiveTestGrid from '../components/ActiveTestGrid';
+import { Atom, BookOpen, Briefcase, Calculator, FlaskConical, Globe, Landmark, Leaf, Monitor, Palette } from 'lucide-react';
 import DashboardLayout from '../components/DashboardLayout';
 import { useAuth } from '../context/AuthContext';
-import useActiveTests from '../hooks/useActiveTests';
+import useSubjects from '../hooks/useSubjects';
 import useTestStats from '../hooks/useTestStats';
+
+const subjectIcons = new Map([
+  ['math', Calculator],
+  ['physics', Atom],
+  ['chemistry', FlaskConical],
+  ['biology', Leaf],
+  ['computing', Monitor],
+  ['geography', Globe],
+  ['history', Landmark],
+  ['art', Palette],
+  ['business', Briefcase],
+]);
 
 function Dashboard() {
   const { user, scrollUp } = useAuth();
   const { stats, loading, error } = useTestStats();
-  const { tests, loading: testsLoading, error: testsError } = useActiveTests();
+  const { subjects, loading: subjectsLoading, error: subjectsError } = useSubjects();
 
   // Format date to relative time
   const getRelativeTime = (dateString) => {
@@ -55,19 +67,44 @@ function Dashboard() {
         </Link>
       </div>
 
-      <section aria-labelledby="latest-tests-heading" className="mb-6 lg:mb-8">
-        <h2 id="latest-tests-heading" className="text-lg lg:text-xl font-bold text-gray-800 mb-4">
-          Latest Tests
+      <section aria-labelledby="subjects-heading" className="mb-6 lg:mb-8">
+        <h2 id="subjects-heading" className="text-lg lg:text-xl font-bold text-gray-800 mb-4">
+          Browse by Subject
         </h2>
-        {testsLoading ? (
-          <p className="text-gray-500 py-4">Loading tests...</p>
-        ) : testsError ? (
-          <p className="py-4 text-gray-600">Tests are unavailable.</p>
-        ) : tests.length > 0 ? (
-          <ActiveTestGrid tests={tests.slice(0, 6)} />
+        {subjectsLoading ? (
+          <p role="status" className="text-gray-500 py-4">Loading subjects...</p>
+        ) : subjectsError ? (
+          <p role="status" className="py-4 text-gray-600">Subjects are unavailable.</p>
+        ) : subjects.length > 0 ? (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {subjects.map(({ _id, name, about, logo }) => {
+              const Icon = subjectIcons.get(logo?.preset) ?? BookOpen;
+              return (
+                <li key={_id} className="min-w-0">
+                  <Link
+                    to={{ pathname: '/start-test', search: new URLSearchParams({ subject: name }).toString() }}
+                    onClick={scrollUp}
+                    className="flex h-full items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:p-5"
+                  >
+                    <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-blue-100 text-[#01275f]">
+                      {logo?.url ? (
+                        <img src={logo.url} alt="" loading="lazy" className="size-full object-contain" />
+                      ) : (
+                        <Icon aria-hidden="true" className="size-6" />
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block wrap-break-word font-semibold text-gray-800">{name}</span>
+                      {about && <span className="mt-1 line-clamp-2 wrap-break-word text-sm text-gray-600">{about}</span>}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <p className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-gray-500">
-            No practice tests are available right now.
+            No subjects have been added yet.
           </p>
         )}
       </section>

@@ -183,24 +183,26 @@ const AddTestPage = () => {
   };
 
   return (
-    <main className="max-w-4xl px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+    <main className="max-w-7xl px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-6">
         <div>
           <h2 className="text-3xl font-bold text-gray-800 mb-2">Add <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">New Test</span></h2>
           <p className="text-gray-500 text-xs sm:text-sm mt-1">Create a new test with questions for students</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={exampleQuizUrl}
-            download="Example-Test.json"
-            className="flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2.5 text-sm font-medium text-[#01275f] transition hover:bg-blue-50"
-          >
-            <FaDownload aria-hidden="true" />
-            <span>
-              <span className="block">Example Quiz</span>
-              <span className="block text-xs">Download Example Quiz File</span>
-            </span>
-          </a>
+        <div className="flex flex-wrap items-start mt-1 gap-2">
+          <div className="flex flex-col items-center">
+            <a
+              href={exampleQuizUrl}
+              download="Example-Test.json"
+              className="flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2.5 text-sm font-medium text-[#01275f] transition hover:bg-blue-50"
+            >
+              <FaDownload aria-hidden="true" />
+              <span>
+                <span className="block">Example Quiz</span>
+              </span>
+            </a>
+            <span className="block text-[10px] mt-1">Download Example Quiz File</span>
+          </div>
           <input ref={quizInput} type="file" accept=".json,application/json" onChange={handleQuizUpload} hidden />
           <button
             type="button"
