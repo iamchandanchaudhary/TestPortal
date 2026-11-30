@@ -200,7 +200,7 @@ const AddTestPage = () => {
               )}
               {!subjectsLoading && !subjectsError && subjects.length === 0 && (
                 <p className="mt-2 text-sm text-gray-500">
-                  <Link to="/add-subject" className="font-medium text-blue-600 underline">Add a subject</Link> to create a test.
+                  <Link to="/subjects" className="font-medium text-blue-600 underline">Add a subject</Link> to create a test.
                 </p>
               )}
             </div>

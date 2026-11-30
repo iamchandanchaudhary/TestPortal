@@ -22,8 +22,8 @@ export default function Navbar({ theme, onToggleTheme }) {
           <FiSearch aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 my-auto text-lg text-gray-500" />
           <input
             type="search"
-            aria-label="Search the panel"
-            placeholder="Search the panel..."
+            aria-label="Search"
+            placeholder="Search"
             disabled
             className="h-11 w-full rounded-full border border-gray-200 bg-gray-50 pr-4 pl-11 text-sm opacity-100 shadow-inner placeholder:text-gray-500"
           />
