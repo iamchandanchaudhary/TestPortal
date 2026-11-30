@@ -1,124 +1,108 @@
 {
-  "_id": "6b0c26296ae27bc464241cbb",
-  "name": "Example Test 1",
+  "name": "English Grammar and Vocabulary Quiz",
   "subject": "English",
   "duration": 10,
   "numberOfQuestions": 10,
   "questions": [
     {
-      "questionText": "A",
+      "questionText": "Which word completes the sentence? Maya ___ to school every morning.",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "walk",
+        "walking",
+        "walks",
+        "walked"
       ],
-      "correctAnswer": 4,
-      "_id": "6b0c26296ae27bc464241cbc"
+      "correctAnswer": "walks"
     },
     {
-      "questionText": "B",
+      "questionText": "Which sentence uses an apostrophe correctly to show that the notebook belongs to one student?",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "The student's notebook is on the desk.",
+        "The students' notebook is on the desk.",
+        "The students notebook is on the desk.",
+        "The student's notebook is on the desk's."
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cbd"
+      "correctAnswer": "The student's notebook is on the desk."
     },
     {
-      "questionText": "C",
+      "questionText": "Which word is closest in meaning to \"brief\" in the phrase \"a brief meeting\"?",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "Formal",
+        "Unexpected",
+        "Private",
+        "Short"
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cbe"
+      "correctAnswer": "Short"
     },
     {
-      "questionText": "D",
+      "questionText": "Which word completes the sentence? The blue bag is ___ than the red one.",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "heavy",
+        "heavier",
+        "heaviest",
+        "more heavier"
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cbf"
+      "correctAnswer": "heavier"
     },
     {
-      "questionText": "E",
+      "questionText": "Which word is an adverb in the sentence \"The children waited patiently outside the classroom\"?",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "children",
+        "waited",
+        "patiently",
+        "classroom"
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cc0"
+      "correctAnswer": "patiently"
     },
     {
-      "questionText": "F",
+      "questionText": "Which sentence correctly uses quotation marks and punctuation for direct speech?",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "Asha asked \"Are you ready\"?",
+        "Asha asked, \"Are you ready\".",
+        "Asha asked \"Are you ready.\"",
+        "Asha asked, \"Are you ready?\""
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cc1"
+      "correctAnswer": "Asha asked, \"Are you ready?\""
     },
     {
-      "questionText": "G",
+      "questionText": "Which word completes the sentence? We have lived here ___ 2020.",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "since",
+        "for",
+        "during",
+        "until"
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cc2"
+      "correctAnswer": "since"
     },
     {
-      "questionText": "H",
+      "questionText": "What does \"reluctant\" mean in this sentence? Ravi was reluctant to volunteer because he felt nervous about speaking in front of the class.",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "Eager",
+        "Hesitant",
+        "Unable",
+        "Prepared"
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cc3"
+      "correctAnswer": "Hesitant"
     },
     {
-      "questionText": "I",
+      "questionText": "Which sentence uses the active voice?",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "The window was opened by Leena.",
+        "The window was being opened.",
+        "The window has been opened.",
+        "Leena opened the window."
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cc4"
+      "correctAnswer": "Leena opened the window."
     },
     {
-      "questionText": "J",
+      "questionText": "Which word best connects these ideas? The bus was late, ___ we still arrived before the exam began.",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "because",
+        "so",
+        "but",
+        "unless"
       ],
-      "correctAnswer": 1,
-      "_id": "6b0c26296ae27bc464241cc5"
+      "correctAnswer": "but"
     }
-  ],
-  "isActive": true,
-  "createdBy": "admin",
-  "createdAt": "2026-11-29T13:18:33.297Z",
-  "updatedAt": "2026-11-30T02:50:17.230Z",
-  "__v": 0
+  ]
 }
