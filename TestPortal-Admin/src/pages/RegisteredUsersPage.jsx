@@ -204,7 +204,7 @@ const RegisteredUsersPage = () => {
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Registered Users</h1>
+            <h2 className="text-3xl font-bold text-gray-800 mb-2">Registered <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">Users</span></h2>
             <p className="text-gray-500 text-xs sm:text-sm mt-1">View and manage all registered users</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center w-full sm:w-auto">
@@ -360,14 +360,14 @@ const RegisteredUsersPage = () => {
                       className="cursor-pointer flex items-center justify-center gap-1.5 px-2 py-2 bg-blue-50 text-[#3475d9] rounded-full hover:bg-blue-100 transition border border-blue-200 text-sm"
                     >
                       <FaEye />
-                      
+
                     </button>
                     <button
                       onClick={() => handleViewPerformance(user)}
                       className="cursor-pointer flex items-center justify-center gap-1.5 px-2 py-2 bg-green-50 text-green-600 rounded-full hover:bg-green-100 transition border border-green-200 text-sm"
                     >
                       <FaChartLine />
-                      
+
                     </button>
                     <button
                       onClick={() => handleDeleteClick(user)}
@@ -546,12 +546,12 @@ const RegisteredUsersPage = () => {
                             <h4 className="text-gray-800 font-medium text-sm sm:text-base truncate pr-2">{result.testName}</h4>
                             <span
                               className={`px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-bold border shrink-0 ${result.score >= 80
-                                  ? "bg-green-50 text-green-600 border-green-200"
-                                  : result.score >= 60
-                                    ? "bg-blue-50 text-[#3475d9] border-blue-200"
-                                    : result.score >= 40
-                                      ? "bg-yellow-50 text-yellow-600 border-yellow-200"
-                                      : "bg-red-50 text-red-600 border-red-200"
+                                ? "bg-green-50 text-green-600 border-green-200"
+                                : result.score >= 60
+                                  ? "bg-blue-50 text-[#3475d9] border-blue-200"
+                                  : result.score >= 40
+                                    ? "bg-yellow-50 text-yellow-600 border-yellow-200"
+                                    : "bg-red-50 text-red-600 border-red-200"
                                 }`}
                             >
                               {result.score}%

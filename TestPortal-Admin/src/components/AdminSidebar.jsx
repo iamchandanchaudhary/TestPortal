@@ -1,14 +1,38 @@
 import { useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { FaGraduationCap, FaSignOutAlt } from "react-icons/fa";
+import { Link, NavLink, matchPath, useLocation } from "react-router-dom";
+import { FaGraduationCap, FaHome, FaList, FaPlus, FaSignOutAlt, FaUsers } from "react-icons/fa";
+import { FiChevronRight } from "react-icons/fi";
 import { HiMenu, HiX } from "react-icons/hi";
-import { adminNavigation } from "../adminNavigation";
 import { useAdminAuth } from "../context/AdminAuthContext";
+
+const adminNavigation = [
+  { path: "/dashboard", label: "Dashboard", icon: FaHome },
+  { path: "/add-test", label: "Add Test", icon: FaPlus },
+  { path: "/test-list", label: "Test List", icon: FaList },
+  { path: "/users", label: "Registered Users", icon: FaUsers },
+];
 
 const menuLinkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
     isActive ? "bg-blue-100 text-[#01275f]" : "text-gray-700 hover:bg-blue-50 hover:text-[#01275f]"
   }`;
+
+export function AdminBreadcrumb() {
+  const { pathname } = useLocation();
+  const currentPage = adminNavigation.find(({ path }) => matchPath(path, pathname));
+
+  return (
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm sm:gap-2">
+      {currentPage?.path === "/dashboard" ? (
+        <span className="text-gray-500">Admin</span>
+      ) : (
+        <Link to="/dashboard" className="text-gray-500 hover:text-blue-600">Admin</Link>
+      )}
+      <FiChevronRight aria-hidden="true" className="shrink-0 text-gray-400" />
+      <span aria-current="page" className="truncate font-semibold text-gray-900">{currentPage?.label}</span>
+    </nav>
+  );
+}
 
 export default function AdminSidebar() {
   const { admin, logout } = useAdminAuth();

@@ -158,9 +158,9 @@ const AddTestPage = () => {
   };
 
   return (
-    <main className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+    <main className="max-w-4xl px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
       <div className="mb-4 sm:mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Add New Test</h1>
+        <h2 className="text-3xl font-bold text-gray-800 mb-2">Add <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">New Test</span></h2>
         <p className="text-gray-500 text-xs sm:text-sm mt-1">Create a new test with questions for students</p>
       </div>
 
@@ -295,8 +295,8 @@ const AddTestPage = () => {
                         type="button"
                         onClick={() => handleCorrectAnswerChange(qIndex, oIndex)}
                         className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold transition text-sm shrink-0 ${question.correctAnswer === oIndex
-                            ? "bg-green-600 text-white"
-                            : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-300"
+                          ? "bg-green-600 text-white"
+                          : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-300"
                           }`}
                       >
                         {String.fromCharCode(65 + oIndex)}

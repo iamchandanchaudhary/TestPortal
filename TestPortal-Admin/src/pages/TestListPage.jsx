@@ -174,7 +174,7 @@ const TestListPage = () => {
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Test List</h1>
+            <h2 className="text-3xl font-bold text-gray-800 mb-2">Test <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">List</span></h2>
             <p className="text-gray-500 text-xs sm:text-sm mt-1">Manage all your tests</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-end w-full sm:w-auto">
