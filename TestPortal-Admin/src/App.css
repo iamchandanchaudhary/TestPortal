@@ -6,6 +6,24 @@ html {
     scrollbar-color: #3476d9 transparent;
 }
 
+.admin-sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #1675bd transparent;
+    scrollbar-gutter: stable;
+    overscroll-behavior-y: contain;
+}
+
+@supports not (scrollbar-color: auto) {
+    .admin-sidebar-scroll::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+        background-color: #1675bd;
+        border-radius: 999px;
+    }
+}
+
 .admin-shell[data-theme="dark"] {
     color-scheme: dark;
     background: #0f172a;

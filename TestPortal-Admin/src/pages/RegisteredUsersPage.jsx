@@ -399,7 +399,7 @@ const RegisteredUsersPage = () => {
 
             <div className="p-2 sm:p-6">
               <div className="flex justify-center mb-4 sm:mb-6">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-r from-[#01275f] to-[#3476d9] rounded-full flex items-center justify-center text-white text-2xl sm:text-3xl font-bold">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-linear-to-r from-[#01275f] to-[#3476d9] rounded-full flex items-center justify-center text-white text-2xl sm:text-3xl font-bold">
                   {detailsModal.user.name?.charAt(0).toUpperCase() || "U"}
                 </div>
               </div>

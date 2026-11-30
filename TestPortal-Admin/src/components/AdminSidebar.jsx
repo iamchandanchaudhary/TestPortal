@@ -1,25 +1,62 @@
 import { useRef, useState } from "react";
 import { Link, NavLink, matchPath, useLocation } from "react-router-dom";
-import { FaGraduationCap, FaHome, FaList, FaPlus, FaSignOutAlt, FaUsers } from "react-icons/fa";
-import { FiChevronRight } from "react-icons/fi";
+import { FaGraduationCap, FaHome, FaPlus, FaSignOutAlt, FaUsers } from "react-icons/fa";
+import { FiBarChart2, FiChevronRight } from "react-icons/fi";
 import { HiMenu, HiX } from "react-icons/hi";
 import { useAdminAuth } from "../context/AdminAuthContext";
+import {
+  Activity,
+  ClipboardCheck,
+  Megaphone,
+  MessageCircleQuestionMark,
+  MessageSquare,
+  Settings,
+  Trophy
+} from "lucide-react";
 
 const adminNavigation = [
-  { path: "/dashboard", label: "Dashboard", icon: FaHome },
-  { path: "/add-test", label: "Add Test", icon: FaPlus },
-  { path: "/test-list", label: "Test List", icon: FaList },
-  { path: "/users", label: "Registered Users", icon: FaUsers },
+  {
+    category: "Overview",
+    items: [
+      { path: "/dashboard", label: "Dashboard", icon: FaHome },
+      { path: "/analysis", label: "Analysis", icon: FiBarChart2 },
+      { path: "/activity", label: "Activity", icon: Activity },
+    ],
+  },
+  {
+    category: "Tests",
+    items: [
+      { path: "/add-test", label: "Add Test", icon: FaPlus },
+      { path: "/add-subject", label: "Add Subject", icon: FaPlus },
+      { path: "/test-list", label: "Test List", icon: ClipboardCheck },
+      { path: "/test-result", label: "Test Result", icon: Trophy },
+    ],
+  },
+  {
+    category: "Users",
+    items: [{ path: "/users", label: "Users", icon: FaUsers }],
+  },
+  {
+    category: "Communications",
+    items: [
+      { path: "/messages", label: "Messages", icon: MessageSquare },
+      { path: "/feedback", label: "Feedback", icon: MessageCircleQuestionMark },
+      { path: "/announcment", label: "Announcement", icon: Megaphone },
+    ],
+  },
+  {
+    category: "System",
+    items: [{ path: "/settings", label: "Settings", icon: Settings }],
+  },
 ];
 
 const menuLinkClass = ({ isActive }) =>
-  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-    isActive ? "bg-blue-100 text-[#01275f]" : "text-gray-700 hover:bg-blue-50 hover:text-[#01275f]"
+  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-blue-100 text-[#01275f]" : "text-gray-700 hover:bg-blue-50 hover:text-[#01275f]"
   }`;
 
 export function AdminBreadcrumb() {
   const { pathname } = useLocation();
-  const currentPage = adminNavigation.find(({ path }) => matchPath(path, pathname));
+  const currentPage = adminNavigation.flatMap(({ items }) => items).find(({ path }) => matchPath(path, pathname));
 
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm sm:gap-2">
@@ -41,7 +78,7 @@ export default function AdminSidebar() {
 
   return (
     <aside className="sticky top-0 z-40 flex flex-col border-b border-blue-100 bg-white shadow-sm md:h-dvh md:w-56 md:shrink-0 md:self-start md:border-r md:border-b-0 lg:w-64">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-5">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-5">
         <Link to="/dashboard" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#01275f] text-xl text-white">
             <FaGraduationCap aria-hidden="true" />
@@ -51,6 +88,7 @@ export default function AdminSidebar() {
             <span className="block text-xs text-gray-600">Admin Panel</span>
           </span>
         </Link>
+
         <button
           type="button"
           aria-controls="admin-sidebar-menu"
@@ -65,17 +103,28 @@ export default function AdminSidebar() {
 
       <div
         id="admin-sidebar-menu"
-        className={`${isMenuOpen ? "flex" : "hidden"} max-h-[calc(100dvh-4rem)] flex-col overflow-y-auto md:flex md:min-h-0 md:max-h-none md:flex-1`}
+        className={`${isMenuOpen ? "flex" : "hidden"} max-h-[calc(100dvh-4rem)] min-h-0 flex-col md:flex md:max-h-none md:flex-1`}
       >
-        <nav aria-label="Admin navigation" className="space-y-1 px-3 py-2 md:px-4">
-          {adminNavigation.map((item) => (
-            <NavLink key={item.path} to={item.path} end className={menuLinkClass} onClick={() => setIsMenuOpen(false)}>
-              <item.icon aria-hidden="true" className="shrink-0" />
-              {item.label}
-            </NavLink>
+        <nav aria-label="Admin navigation" className="admin-sidebar-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4 md:px-4">
+          {adminNavigation.map(({ category, items }) => (
+            <div key={category}>
+              <h2 className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-gray-500 uppercase">
+                {category}
+              </h2>
+              <ul className="space-y-1">
+                {items.map((item) => (
+                  <li key={item.path}>
+                    <NavLink to={item.path} end className={menuLinkClass} onClick={() => setIsMenuOpen(false)}>
+                      <item.icon aria-hidden="true" className="size-5 shrink-0" />
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
-        <div className="mt-auto border-t border-gray-200 px-3 py-3 md:px-4">
+        <div className="shrink-0 border-t border-gray-200 px-3 py-3 md:px-4">
           <div className="mb-2 flex items-center gap-2 px-3 sm:hidden">
             <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold uppercase text-[#01275f]">
               {admin?.email?.charAt(0) || "A"}
