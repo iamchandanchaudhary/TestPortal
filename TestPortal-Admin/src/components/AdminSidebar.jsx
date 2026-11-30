@@ -7,6 +7,7 @@ import { HiMenu, HiX } from "react-icons/hi";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import {
   Activity,
+  Book,
   ClipboardCheck,
   LayoutDashboard,
   Megaphone,
@@ -29,8 +30,8 @@ const adminNavigation = [
     category: "Tests",
     items: [
       { path: "/add-test", label: "Add Test", icon: FaPlus },
-      { path: "/add-subject", label: "Add Subject", icon: FaPlus },
       { path: "/test-list", label: "Test List", icon: ClipboardCheck },
+      { path: "/subjects", label: "Subjects", icon: Book },
     ],
   },
   {

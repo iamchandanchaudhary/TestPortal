@@ -4,10 +4,10 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-
 import { AdminAuthProvider, useAdminAuth } from "./context/AdminAuthContext";
 import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/Dashboard";
-import AddTestPage from "./pages/AddTestPage";
-import AddSubjectPage from "./pages/AddSubjectPage";
-import TestListPage from "./pages/TestListPage";
-import RegisteredUsersPage from "./pages/RegisteredUsersPage";
+import AddTest from "./pages/AddTest";
+import Subjects from "./pages/Subjects";
+import TestList from "./pages/TestList";
+import RegisteredUsers from "./pages/RegisteredUsers";
 import AdminSidebar from "./components/AdminSidebar";
 import Navbar from "./components/Navbar";
 import './App.css';
@@ -89,10 +89,10 @@ function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/add-test" element={<AddTestPage />} />
-        <Route path="/add-subject" element={<AddSubjectPage />} />
-        <Route path="/test-list" element={<TestListPage />} />
-        <Route path="/users" element={<RegisteredUsersPage />} />
+        <Route path="/add-test" element={<AddTest />} />
+        <Route path="/subjects" element={<Subjects />} />
+        <Route path="/test-list" element={<TestList />} />
+        <Route path="/users" element={<RegisteredUsers />} />
       </Route>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />

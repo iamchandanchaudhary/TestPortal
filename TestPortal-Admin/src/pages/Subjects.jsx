@@ -58,7 +58,7 @@ function SubjectLogo({ logo, file }) {
   );
 }
 
-export default function AddSubjectPage() {
+export default function SubjectPage() {
   const { token } = useAdminAuth();
   const { subjects, loading, error, reload, saveSubject, deleteSubject } = useSubjects(token);
   const [form, setForm] = useState(blankSubject);
@@ -236,8 +236,8 @@ export default function AddSubjectPage() {
               <li key={subject._id} className="flex flex-wrap items-start gap-3 py-4 sm:items-center">
                 <SubjectLogo logo={subject.logo} />
                 <div className="min-w-0 flex-1">
-                  <h3 className="break-words text-sm font-semibold text-gray-800">{subject.name}</h3>
-                  {subject.about && <p className="mt-1 break-words whitespace-pre-line text-sm text-gray-500">{subject.about}</p>}
+                  <h3 className="wrap-break-word text-sm font-semibold text-gray-800">{subject.name}</h3>
+                  {subject.about && <p className="mt-1 wrap-break-word whitespace-pre-line text-sm text-gray-500">{subject.about}</p>}
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -279,7 +279,7 @@ export default function AddSubjectPage() {
         onCancel={(event) => { if (deleting) event.preventDefault(); }}
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-xl backdrop:bg-black/50"
       >
-        <h2 id="delete-subject-title" className="break-words text-lg font-bold text-gray-800">Delete {deleteTarget?.name}?</h2>
+        <h2 id="delete-subject-title" className="wrap-break-word text-lg font-bold text-gray-800">Delete {deleteTarget?.name}?</h2>
         <p id="delete-subject-description" className="mt-2 text-sm text-gray-600">This removes the subject from the list for new tests. Existing tests keep their saved subject names.</p>
         <div className="mt-5 flex justify-end gap-3">
           <button type="button" autoFocus disabled={deleting} onClick={() => deleteDialog.current.close()} className={secondaryButton}>Cancel</button>
