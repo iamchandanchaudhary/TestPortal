@@ -34,7 +34,6 @@ const testSchema = new mongoose.Schema(
     subject: {
       type: String,
       required: [true, "Subject is required"],
-      enum: ["Computer Science", "General Aptitude", "Computer Science & Applications", "Mathematics"],
       trim: true,
     },
     duration: {

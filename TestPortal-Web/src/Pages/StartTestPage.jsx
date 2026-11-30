@@ -11,13 +11,13 @@ import useActiveTests from '../hooks/useActiveTests';
 function StartTestPage() {
   const { tests, loading, error } = useActiveTests();
   const [searchTerm, setSearchTerm] = useState('');
-  const [subjectFilter, setSubjectFilter] = useState('All Subjects');
+  const [subjectFilter, setSubjectFilter] = useState('');
 
-  const subjects = ['All Subjects', ...new Set(tests.map((test) => test.subject))];
+  const subjects = [...new Set(tests.map((test) => test.subject).filter(Boolean))];
 
   const filteredTests = tests.filter((test) => {
     const matchesSubject =
-      subjectFilter === 'All Subjects' || test.subject === subjectFilter;
+      !subjectFilter || test.subject === subjectFilter;
     const matchesSearch = test.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase().trim());
@@ -67,6 +67,7 @@ function StartTestPage() {
                   onChange={(e) => setSubjectFilter(e.target.value)}
                   className="w-full pl-10 pr-8 py-2.5 border border-gray-300 rounded-lg text-sm lg:text-base bg-white focus:outline-none focus:ring-2 focus:ring-[#3475d9]/30 focus:border-[#3475d9] appearance-none"
                 >
+                  <option value="">All Subjects</option>
                   {subjects.map((subject) => (
                     <option key={subject} value={subject}>
                       {subject}

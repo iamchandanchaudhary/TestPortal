@@ -7,6 +7,7 @@ import { useAdminAuth } from "../context/AdminAuthContext";
 import {
   Activity,
   ClipboardCheck,
+  LayoutDashboard,
   Megaphone,
   MessageCircleQuestionMark,
   MessageSquare,
@@ -18,7 +19,7 @@ const adminNavigation = [
   {
     category: "Overview",
     items: [
-      { path: "/dashboard", label: "Dashboard", icon: FaHome },
+      { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
       { path: "/analysis", label: "Analysis", icon: FiBarChart2 },
       { path: "/activity", label: "Activity", icon: Activity },
     ],
@@ -29,12 +30,14 @@ const adminNavigation = [
       { path: "/add-test", label: "Add Test", icon: FaPlus },
       { path: "/add-subject", label: "Add Subject", icon: FaPlus },
       { path: "/test-list", label: "Test List", icon: ClipboardCheck },
-      { path: "/test-result", label: "Test Result", icon: Trophy },
     ],
   },
   {
     category: "Users",
-    items: [{ path: "/users", label: "Users", icon: FaUsers }],
+    items: [
+      { path: "/users", label: "Users", icon: FaUsers },
+      { path: "/test-results", label: "Test Results", icon: Trophy },
+    ],
   },
   {
     category: "Communications",

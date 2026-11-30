@@ -1,5 +1,11 @@
 const Test = require("../models/Test");
 const TestResult = require("../models/TestResult");
+const Subject = require("../models/Subject");
+
+const findSubject = (name) =>
+  typeof name === "string" && name.trim()
+    ? Subject.findById(name.trim().toLowerCase()).select("name")
+    : null;
 
 const createTest = async (req, res) => {
   try {
@@ -19,9 +25,14 @@ const createTest = async (req, res) => {
       });
     }
 
+    const savedSubject = await findSubject(subject);
+    if (!savedSubject) {
+      return res.status(400).json({ success: false, message: "Select a saved subject." });
+    }
+
     const test = new Test({
       name,
-      subject,
+      subject: savedSubject.name,
       duration,
       numberOfQuestions,
       questions,
@@ -101,8 +112,15 @@ const updateTest = async (req, res) => {
       });
     }
 
+    if (subject !== undefined && subject !== test.subject) {
+      const savedSubject = await findSubject(subject);
+      if (!savedSubject) {
+        return res.status(400).json({ success: false, message: "Select a saved subject." });
+      }
+      test.subject = savedSubject.name;
+    }
+
     if (name) test.name = name;
-    if (subject) test.subject = subject;
     if (duration) test.duration = duration;
     if (numberOfQuestions) test.numberOfQuestions = numberOfQuestions;
     if (questions) test.questions = questions;
@@ -394,7 +412,7 @@ const getUserTestStats = async (req, res) => {
       acc[subjectName].testsTaken += 1;
 
       return acc;
-    }, {});
+    }, Object.create(null));
 
     const subjectPerformance = Object.entries(subjectStatsMap)
       .map(([subject, data]) => ({

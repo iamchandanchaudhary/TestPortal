@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
+import useSubjects from "../hooks/useSubjects";
 import {
   FaEye,
   FaEdit,
@@ -19,7 +20,7 @@ const TestListPage = () => {
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedSubject, setSelectedSubject] = useState("All");
+  const [selectedSubject, setSelectedSubject] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
   const [viewModal, setViewModal] = useState({ open: false, test: null });
@@ -64,7 +65,7 @@ const TestListPage = () => {
 
   const filteredTests = tests.filter((test) => {
     const matchesSubject =
-      selectedSubject === "All" || test.subject === selectedSubject;
+      !selectedSubject || test.subject === selectedSubject;
 
     if (!normalizedSearchQuery) {
       return matchesSubject;
@@ -196,7 +197,7 @@ const TestListPage = () => {
                 onChange={(e) => setSelectedSubject(e.target.value)}
                 className="w-full sm:w-auto bg-white text-gray-800 px-3 py-2 rounded-md border border-gray-300 focus:border-[#3475d9] outline-none text-sm"
               >
-                <option value="All">All Subjects</option>
+                <option value="">All Subjects</option>
                 {subjectOptions.map((subject) => (
                   <option key={subject} value={subject}>
                     {subject}
@@ -220,7 +221,7 @@ const TestListPage = () => {
           </div>
         )}
 
-        {(selectedSubject !== "All" || normalizedSearchQuery) && (
+        {(selectedSubject || normalizedSearchQuery) && (
           <div className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">
             Showing {filteredTests.length} of {tests.length} tests
           </div>
@@ -251,7 +252,7 @@ const TestListPage = () => {
             </p>
             <button
               onClick={() => {
-                setSelectedSubject("All");
+                setSelectedSubject("");
                 setSearchQuery("");
               }}
               className="inline-block bg-[#3475d9] hover:bg-[#236ddb] text-white px-6 py-3 rounded-lg transition text-sm"
@@ -467,6 +468,7 @@ const ViewModal = ({ test, onClose }) => {
 
 // Edit Modal Component
 const EditModal = ({ test, token, onClose, onSave }) => {
+  const { subjects, loading: subjectsLoading, error: subjectsError, reload: reloadSubjects } = useSubjects(token);
   const [testName, setTestName] = useState(test.name);
   const [subject, setSubject] = useState(test.subject || "");
   const [duration, setDuration] = useState(test.duration);
@@ -475,15 +477,7 @@ const EditModal = ({ test, token, onClose, onSave }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const subjectOptions = [
-    { value: "Computer Science", label: "Computer Science" },
-    { value: "General Aptitude", label: "General Aptitude" },
-    {
-      value: "Computer Science & Applications",
-      label: "Computer Science & Applications",
-    },
-    { value: "Mathematics", label: "Mathematics" },
-  ];
+  const hasLegacySubject = test.subject && !subjects.some(({ name }) => name === test.subject);
 
   const handleQuestionChange = (index, value) => {
     const updated = [...questions];
@@ -585,16 +579,25 @@ const EditModal = ({ test, token, onClose, onSave }) => {
               </label>
               <select
                 value={subject}
+                disabled={subjectsLoading || Boolean(subjectsError)}
                 onChange={(e) => setSubject(e.target.value)}
                 className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2 rounded-lg border border-gray-300 focus:border-[#3475d9] outline-none text-sm"
               >
                 <option value="">Select Subject</option>
-                {subjectOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                {hasLegacySubject && <option value={test.subject}>{test.subject}</option>}
+                {subjects.map(({ _id, name }) => (
+                  <option key={_id} value={name}>
+                    {name}
                   </option>
                 ))}
               </select>
+              {subjectsLoading && <p className="mt-1 text-xs text-gray-500">Loading subjects…</p>}
+              {subjectsError && (
+                <p className="mt-1 text-xs text-red-600">
+                  {subjectsError}{" "}
+                  <button type="button" onClick={reloadSubjects} className="cursor-pointer underline">Retry</button>
+                </p>
+              )}
             </div>
             <div>
               <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">

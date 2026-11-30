@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
+import useSubjects from "../hooks/useSubjects";
 import { FaPlus, FaCheck } from "react-icons/fa";
 
 const AddTestPage = () => {
   const { token } = useAdminAuth();
   const navigate = useNavigate();
+  const { subjects, loading: subjectsLoading, error: subjectsError, reload: reloadSubjects } = useSubjects(token);
 
   const [testName, setTestName] = useState("");
   const [subject, setSubject] = useState("");
@@ -15,13 +17,6 @@ const AddTestPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
-  const subjectOptions = [
-    { value: "Computer Science", label: "Computer Science" },
-    { value: "General Aptitude", label: "General Aptitude" },
-    { value: "Computer Science & Applications", label: "Computer Science & Applications" },
-    { value: "Mathematics", label: "Mathematics" },
-  ];
 
   const durationOptions = [
     { value: 10, label: "10 Minutes" },
@@ -73,8 +68,8 @@ const AddTestPage = () => {
       setError("Test name is required");
       return false;
     }
-    if (!subject) {
-      setError("Subject is required");
+    if (!subjects.some(({ name }) => name === subject)) {
+      setError("Select a saved subject.");
       return false;
     }
     if (!duration) {
@@ -196,21 +191,35 @@ const AddTestPage = () => {
             </div>
 
             <div>
-              <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
+              <label htmlFor="test-subject" className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
                 Subject
               </label>
               <select
+                id="test-subject"
                 value={subject}
+                required
+                disabled={subjectsLoading || Boolean(subjectsError) || subjects.length === 0}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition text-sm"
+                className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition text-sm disabled:opacity-60"
               >
-                <option value="">Select Subject</option>
-                {subjectOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                <option value="">{subjectsLoading ? "Loading subjects…" : "Select Subject"}</option>
+                {subjects.map(({ _id, name }) => (
+                  <option key={_id} value={name}>
+                    {name}
                   </option>
                 ))}
               </select>
+              {subjectsError && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <p role="alert" className="text-red-600">{subjectsError}</p>
+                  <button type="button" onClick={reloadSubjects} className="cursor-pointer font-medium text-blue-600 underline">Retry</button>
+                </div>
+              )}
+              {!subjectsLoading && !subjectsError && subjects.length === 0 && (
+                <p className="mt-2 text-sm text-gray-500">
+                  <Link to="/add-subject" className="font-medium text-blue-600 underline">Add a subject</Link> to create a test.
+                </p>
+              )}
             </div>
 
             <div>
@@ -330,7 +339,7 @@ const AddTestPage = () => {
               </Link>
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || subjectsLoading || Boolean(subjectsError) || subjects.length === 0}
                 className="cursor-pointer px-6 sm:px-8 py-2.5 sm:py-3 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white rounded-lg hover:bg-[#236ddb] disabled:bg-blue-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm hover:shadow-lg transition-all duration-200"
               >
                 {loading ? (

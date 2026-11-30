@@ -4,6 +4,7 @@ import { AdminAuthProvider, useAdminAuth } from "./context/AdminAuthContext";
 import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/Dashboard";
 import AddTestPage from "./pages/AddTestPage";
+import AddSubjectPage from "./pages/AddSubjectPage";
 import TestListPage from "./pages/TestListPage";
 import RegisteredUsersPage from "./pages/RegisteredUsersPage";
 import AdminSidebar from "./components/AdminSidebar";
@@ -88,6 +89,7 @@ function AppRoutes() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/add-test" element={<AddTestPage />} />
+        <Route path="/add-subject" element={<AddSubjectPage />} />
         <Route path="/test-list" element={<TestListPage />} />
         <Route path="/users" element={<RegisteredUsersPage />} />
       </Route>
