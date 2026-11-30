@@ -7,6 +7,7 @@ import {
   FaEye,
   FaEdit,
   FaTrash,
+  FaDownload,
   FaTimes,
   FaCheck,
   FaClock,
@@ -400,6 +401,19 @@ const TestListPage = () => {
 
 // View Modal Component
 const ViewModal = ({ test, onClose }) => {
+  const handleDownload = () => {
+    const filename = test.name.replace(/[^\p{L}\p{M}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "");
+    const json = new Blob([JSON.stringify(test, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(json);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${filename.slice(0, 80) || "test"}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
       <div className="bg-white border border-gray-200 rounded-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-xl">
@@ -462,10 +476,19 @@ const ViewModal = ({ test, onClose }) => {
           </div>
         </div>
 
-        <div className="px-4 py-2">
+        <div className="flex gap-2 px-4 py-2">
           <button
+            type="button"
+            onClick={handleDownload}
+            className="cursor-pointer flex flex-1 items-center justify-center gap-2 px-3 py-2.5 sm:py-3 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white rounded-lg hover:shadow-md transition text-sm"
+          >
+            <FaDownload aria-hidden="true" />
+            Download JSON
+          </button>
+          <button
+            type="button"
             onClick={onClose}
-            className="cursor-pointer w-full py-2.5 sm:py-3 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition border border-gray-300 text-sm"
+            className="cursor-pointer flex-1 px-3 py-2.5 sm:py-3 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition border border-gray-300 text-sm"
           >
             Close
           </button>

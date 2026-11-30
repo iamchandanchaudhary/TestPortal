@@ -202,7 +202,7 @@ const AboutPage = () => {
               key={i}
               className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 text-center hover:shadow-md transition-shadow duration-300"
             >
-              <div className="w-16 h-16 mx-auto bg-gradient-to-br from-[#3475d9] to-blue-700 rounded-full flex items-center justify-center text-white text-xl font-bold mb-4">
+              <div className="w-16 h-16 mx-auto bg-linear-to-br from-[#3475d9] to-blue-700 rounded-full flex items-center justify-center text-white text-xl font-bold mb-4">
                 {member.initials}
               </div>
               <h3 className="font-bold text-gray-800">{member.name}</h3>
