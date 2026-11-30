@@ -1,8 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { HiMenu, HiX } from 'react-icons/hi';
+import {
+  HiMenu,
+  HiOutlineHome,
+  HiOutlineInformationCircle,
+  HiOutlineLogin,
+  HiOutlineMail,
+  HiOutlineUser,
+  HiOutlineUserAdd,
+  HiX,
+} from 'react-icons/hi';
 import { FaGraduationCap } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
+import { sidebarItems } from './sidebarItems';
+
+const publicNavigation = [
+  { label: 'Home', icon: HiOutlineHome, path: '/' },
+  { label: 'About', icon: HiOutlineInformationCircle, path: '/about' },
+  { label: 'Contact Us', icon: HiOutlineMail, path: '/contact' },
+];
+
+const signedInNavigation = [
+  ...sidebarItems,
+  { label: 'Profile', icon: HiOutlineUser, path: '/profile' },
+];
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -11,6 +32,7 @@ const Navbar = () => {
 
   const { user, logout, scrollUp } = useAuth();
   const navigate = useNavigate();
+  const mobileNavigation = user ? [...publicNavigation, ...signedInNavigation] : publicNavigation;
 
   const handleLogout = () => {
     logout();
@@ -19,7 +41,7 @@ const Navbar = () => {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `w-max nav-opt relative text-sm font-medium transition-colors duration-200 pb-1 after:content-[""] after:absolute after:h-0.5 after:bottom-0 after:inset-x-2/4 after:bg-[#3476d9] ${isActive
+    `w-max nav-opt relative text-base font-medium transition-colors duration-200 pb-2 after:content-[""] after:absolute after:h-0.5 after:bottom-0 after:inset-x-2/4 after:bg-[#3476d9] ${isActive
       ? 'text-[#3476d9]'
       : 'text-gray-700 hover:text-[#3476d9]'
     }`;
@@ -55,15 +77,11 @@ const Navbar = () => {
 
           {/* Desktop Nav Links */}
           <div className="hidden md:flex items-center gap-8">
-            <NavLink to="/" className={navLinkClass} onClick={scrollUp}>
-              Home
-            </NavLink>
-            <NavLink to="/about" className={navLinkClass} onClick={scrollUp}>
-              About
-            </NavLink>
-            <NavLink to="/contact" className={navLinkClass} onClick={scrollUp}>
-              Contact Us
-            </NavLink>
+            {publicNavigation.map(({ path, label }) => (
+              <NavLink key={path} to={path} className={navLinkClass} onClick={scrollUp}>
+                {label}
+              </NavLink>
+            ))}
           </div>
 
           {/* Auth Buttons */}
@@ -91,7 +109,7 @@ const Navbar = () => {
 
                 {/* Dropdown Menu */}
                 {profileDropdown && (
-                  <div className="absolute top-full mt-2 w-64 bg-white rounded-xl shadow-xl shadow-slate-200/50 border border-slate-100 py-2 z-50">
+                  <div className="absolute top-full mt-2 w-64 right-0 bg-white rounded-xl shadow-xl shadow-slate-200/50 border border-slate-100 py-2 z-50">
                     <div className="px-4 py-3 border-b border-slate-100">
                       <p className="font-semibold text-slate-800">{user?.name}</p>
                       <p className="text-sm text-slate-500 truncate">{user?.email}</p>
@@ -151,6 +169,10 @@ const Navbar = () => {
 
           {/* Mobile Menu Button */}
           <button
+            type="button"
+            aria-label={isMenuOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
             className="md:hidden text-gray-700 text-2xl p-1 cursor-pointer"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
@@ -160,38 +182,25 @@ const Navbar = () => {
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden pb-4">
+          <div
+            id="mobile-navigation"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto bg-linear-to-r from-[#bbdcfc] via-[#e9e4fc] to-[#d6d6fe] px-3 pb-4 shadow-md sm:px-6 md:hidden"
+          >
             <div className="flex flex-col gap-3 pt-2 px-2">
-              <NavLink
-                to="/"
-                className={navLinkClass}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Home
-              </NavLink>
-              <NavLink
-                to="/about"
-                className={navLinkClass}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                About
-              </NavLink>
-              <NavLink
-                to="/contact"
-                className={navLinkClass}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Contact Us
-              </NavLink>
-              {user && (
+              {mobileNavigation.map(({ path, label, icon: Icon }) => (
                 <NavLink
-                  to="/dashboard"
-                  className={navLinkClass}
-                  onClick={() => setIsMenuOpen(false)}
+                  key={path}
+                  to={path}
+                  className={(state) => `${navLinkClass(state)} flex items-center gap-2`}
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    scrollUp();
+                  }}
                 >
-                  Dashboard
+                  <Icon aria-hidden="true" className="size-4.5 shrink-0" />
+                  {label}
                 </NavLink>
-              )}
+              ))}
               <div className="flex flex-wrap gap-3 mt-1 pt-3">
                 {user ? (
                   <>
@@ -213,16 +222,18 @@ const Navbar = () => {
                   <>
                     <Link
                       to="/login"
-                      className="px-5 py-2 text-sm font-medium text-gray-700 border-2 border-gray-300 hover:border-[#3476d9] hover:text-[#3476d9] rounded-md bg-gray-50 transition-colors duration-200"
+                      className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-gray-700 border-2 border-gray-300 hover:border-[#3476d9] hover:text-[#3476d9] rounded-md bg-gray-50 transition-colors duration-200"
                       onClick={() => setIsMenuOpen(false)}
                     >
+                      <HiOutlineLogin aria-hidden="true" className="size-4.5 shrink-0" />
                       Login
                     </Link>
                     <Link
                       to="/signup"
-                      className="px-5 py-2 text-sm font-medium text-white bg-linear-to-r from-[#01275f] to-[#3476d9] rounded-md transition-colors duration-200"
+                      className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-white bg-linear-to-r from-[#01275f] to-[#3476d9] rounded-md transition-colors duration-200"
                       onClick={() => setIsMenuOpen(false)}
                     >
+                      <HiOutlineUserAdd aria-hidden="true" className="size-4.5 shrink-0" />
                       Sign Up
                     </Link>
                   </>

@@ -12,6 +12,31 @@ export default function Navbar({ theme, onToggleTheme }) {
 
   const accountLabel = admin?.name || "Administrator";
   const avatar = (admin?.name || admin?.email || "A").charAt(0).toUpperCase();
+  const isDark = theme === "dark";
+  const navbarActions = [
+    {
+      label: "Notifications",
+      Icon: FiBell,
+      buttonProps: {
+        "aria-expanded": areNotificationsOpen,
+        "aria-controls": "admin-notifications",
+        onClick: () => setAreNotificationsOpen((open) => !open),
+        onBlur: () => setAreNotificationsOpen(false),
+        onKeyDown: (event) => {
+          if (event.key === "Escape") setAreNotificationsOpen(false);
+        },
+      },
+    },
+    {
+      label: "Dark mode",
+      Icon: isDark ? FiSun : FiMoon,
+      buttonProps: {
+        "aria-pressed": isDark,
+        title: isDark ? "Switch to light mode" : "Switch to dark mode",
+        onClick: onToggleTheme,
+      },
+    },
+  ];
 
   return (
     <header className="relative z-30 border-b border-gray-200 bg-white md:sticky md:top-0">
@@ -30,45 +55,22 @@ export default function Navbar({ theme, onToggleTheme }) {
         </div>
 
         <div className="col-start-2 row-start-1 flex items-center gap-2 lg:col-start-3">
-          <div
-            className="relative"
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setAreNotificationsOpen(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setAreNotificationsOpen(false);
-            }}
-          >
-            <button
-              type="button"
-              aria-label="Notifications"
-              aria-expanded={areNotificationsOpen}
-              aria-controls="admin-notifications"
-              onClick={() => setAreNotificationsOpen(!areNotificationsOpen)}
-              className={iconButtonClass}
-            >
-              <FiBell aria-hidden="true" />
-            </button>
+          <div className="relative flex items-center gap-2">
+            {navbarActions.map(({ label, Icon, buttonProps }) => (
+              <button key={label} type="button" aria-label={label} className={iconButtonClass} {...buttonProps}>
+                <Icon aria-hidden="true" />
+              </button>
+            ))}
             <section
               id="admin-notifications"
               aria-label="Notifications"
               hidden={!areNotificationsOpen}
-              className="absolute top-full -right-20 mt-3 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-gray-200 bg-white p-4 shadow-lg sm:right-0"
+              className="absolute top-full -right-8 mt-3 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-gray-200 bg-white p-4 shadow-lg sm:right-12"
             >
               <h2 className="text-sm font-semibold text-gray-900">Notifications</h2>
               <p className="mt-2 text-sm text-gray-600">No notifications.</p>
             </section>
           </div>
-          <button
-            type="button"
-            aria-label="Dark mode"
-            aria-pressed={theme === "dark"}
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            onClick={onToggleTheme}
-            className={iconButtonClass}
-          >
-            {theme === "dark" ? <FiSun aria-hidden="true" /> : <FiMoon aria-hidden="true" />}
-          </button>
           <div className="flex min-w-0 items-center gap-2 border-l border-gray-200 pl-2 sm:pl-3" title={admin?.email || accountLabel}>
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#01275f] to-[#3476d9] text-sm font-bold text-white">
               {avatar}

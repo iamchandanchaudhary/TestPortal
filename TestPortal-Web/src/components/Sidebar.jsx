@@ -1,25 +1,8 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import {
-  HiOutlineClipboardList,
-  HiOutlineChartBar,
-  HiOutlineUser,
-  HiOutlineLogout,
-  HiOutlineViewGrid,
-  HiOutlineBookOpen,
-  HiX,
-} from 'react-icons/hi';
-import { MdOutlineQuiz } from 'react-icons/md';
+import { HiOutlineUser, HiOutlineLogout } from 'react-icons/hi';
 import { useAuth } from '../context/AuthContext';
-
-const sidebarItems = [
-  { label: 'Dashboard', icon: HiOutlineViewGrid, path: '/dashboard' },
-  { label: 'Quiz Lists', icon: MdOutlineQuiz, path: '/quiz-list' },
-  { label: 'Test Results', icon: HiOutlineClipboardList, path: '/test-results' },
-  // { label: 'Progress', icon: HiOutlineClipboardList, path: '/progress' },
-  { label: 'Reports', icon: HiOutlineChartBar, path: '/reports' },
-  { label: 'Learning', icon: HiOutlineBookOpen, path: '/learning' },
-];
+import { sidebarItems } from './sidebarItems';
 
 function Sidebar({ isOpen, onClose }) {
   const location = useLocation();
