@@ -4,7 +4,7 @@ const Subject = require("../models/Subject");
 
 const findSubject = (name) =>
   typeof name === "string" && name.trim()
-    ? Subject.findById(name.trim().toLowerCase()).select("name")
+    ? Subject.findByName(name).select("name")
     : null;
 
 const createTest = async (req, res) => {

@@ -13,6 +13,7 @@ const app = express();
 
 // Middleware
 app.use(cors());
+app.use("/api/admin/subjects", express.json({ limit: "3mb" }));
 app.use(express.json());
 
 // Make sure the DB is connected before any request is handled

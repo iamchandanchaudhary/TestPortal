@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
-async function requestSubjects(token, options, errorMessage) {
-  const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/admin/subjects`, {
+async function requestSubjects(token, options, errorMessage, id) {
+  const path = id ? `/${encodeURIComponent(id)}` : "";
+  const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/admin/subjects${path}`, {
     ...options,
     headers: { ...options.headers, Authorization: `Bearer ${token}` },
   });
@@ -47,16 +48,21 @@ export default function useSubjects(token) {
     setRequestVersion((version) => version + 1);
   };
 
-  const addSubject = async (name) => {
+  const saveSubject = async (values, id) => {
     const { subject } = await requestSubjects(token, {
-      method: "POST",
+      method: id ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    }, "Failed to create the subject.");
+      body: JSON.stringify(values),
+    }, id ? "Failed to update the subject." : "Failed to create the subject.", id);
 
     setSubjects((current) => [...current.filter(({ _id }) => _id !== subject._id), subject]
-      .sort((a, b) => a._id < b._id ? -1 : Number(a._id > b._id)));
+      .sort((a, b) => a.name.localeCompare(b.name)));
   };
 
-  return { subjects, loading, error, reload, addSubject };
+  const deleteSubject = async (id) => {
+    await requestSubjects(token, { method: "DELETE" }, "Failed to delete the subject.", id);
+    setSubjects((current) => current.filter(({ _id }) => _id !== id));
+  };
+
+  return { subjects, loading, error, reload, saveSubject, deleteSubject };
 }
