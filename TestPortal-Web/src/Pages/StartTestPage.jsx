@@ -81,9 +81,7 @@ function StartTestPage() {
       </div>
 
       {error ? (
-        <div role="alert" className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm">
-          {error}
-        </div>
+        <p className="py-4 text-gray-600">Tests are unavailable.</p>
       ) : tests.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 lg:p-12 text-center">
           <HiOutlineClipboardList className="text-5xl lg:text-6xl text-gray-400 mx-auto mb-4" />

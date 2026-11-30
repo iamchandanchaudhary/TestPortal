@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import {
   HiOutlineClipboardList,
@@ -50,7 +51,7 @@ function MyTestsPage() {
   const { user } = useAuth();
   const [testResults, setTestResults] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     fetchTestResults();
@@ -73,11 +74,13 @@ function MyTestsPage() {
       if (data.success) {
         setTestResults(data.results || []);
       } else {
-        setError(data.message || 'Failed to fetch test results');
+        setLoadFailed(true);
+        toast.error(data.message || 'Failed to fetch test results', { id: 'load-test-results' });
       }
     } catch (err) {
       console.error('Error fetching test results:', err);
-      setError('Failed to load test results');
+      setLoadFailed(true);
+      toast.error('Unable to load test results.', { id: 'load-test-results' });
     } finally {
       setLoading(false);
     }
@@ -116,12 +119,6 @@ function MyTestsPage() {
         </Link>
       </div>
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-6 text-sm">
-          {error}
-        </div>
-      )}
-
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6 mb-6 lg:mb-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-5 flex items-center gap-4">
@@ -153,7 +150,9 @@ function MyTestsPage() {
         </div>
       </div>
 
-      {testResults.length === 0 ? (
+      {loadFailed ? (
+        <p className="py-4 text-sm text-gray-600">Unable to load test results.</p>
+      ) : testResults.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
           <HiOutlineClipboardList className="text-5xl text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-700 mb-2">No Tests Taken Yet</h3>

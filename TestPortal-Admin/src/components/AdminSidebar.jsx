@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { Link, NavLink, matchPath, useLocation } from "react-router-dom";
 import { FaGraduationCap, FaHome, FaPlus, FaSignOutAlt, FaUsers } from "react-icons/fa";
 import { FiBarChart2, FiChevronRight } from "react-icons/fi";
@@ -78,6 +79,11 @@ export default function AdminSidebar() {
   const { admin, logout } = useAdminAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const logoutDialog = useRef(null);
+
+  const handleSignOut = () => {
+    logout();
+    toast.success("Signed out.");
+  };
 
   return (
     <aside className="sticky top-0 z-40 flex flex-col border-b border-blue-100 bg-white shadow-sm md:h-dvh md:w-56 md:shrink-0 md:self-start md:border-r md:border-b-0 lg:w-64">
@@ -161,7 +167,7 @@ export default function AdminSidebar() {
           <button className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
             Cancel
           </button>
-          <button onClick={logout} className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+          <button onClick={handleSignOut} className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
             Sign out
           </button>
         </form>

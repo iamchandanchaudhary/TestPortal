@@ -1,4 +1,5 @@
 import React from 'react';
+import { Toaster } from 'react-hot-toast';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HomePage from './Pages/HomePage';
@@ -120,6 +121,9 @@ function App() {
     <Router>
       <AuthProvider>
         <AppRoutes />
+        <Toaster position="top-right" toastOptions={{
+          error: { ariaProps: { role: 'alert', 'aria-live': 'assertive' } },
+        }} />
       </AuthProvider>
     </Router>
   );

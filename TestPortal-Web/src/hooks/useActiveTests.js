@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 export default function useActiveTests() {
   const [state, setState] = useState({ tests: [], loading: true, error: '' });
@@ -20,7 +21,9 @@ export default function useActiveTests() {
         setState({ tests: data.tests, loading: false, error: '' });
       } catch {
         if (!controller.signal.aborted) {
-          setState({ tests: [], loading: false, error: 'Unable to load tests. Please try again.' });
+          const message = 'Unable to load tests. Please try again.';
+          setState({ tests: [], loading: false, error: message });
+          toast.error(message, { id: 'load-active-tests' });
         }
       }
     }

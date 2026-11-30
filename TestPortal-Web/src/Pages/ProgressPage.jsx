@@ -30,7 +30,7 @@ export default function ProgressPage() {
             <p className="text-gray-500">Loading...</p>
           </div>
         ) : error ? (
-          <p role="alert" className="text-red-700 py-4">{error}</p>
+          <p className="py-4 text-gray-600">Test statistics are unavailable.</p>
         ) : progressData.length > 0 ? (
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={progressData}>

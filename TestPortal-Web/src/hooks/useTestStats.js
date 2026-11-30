@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 
 export default function useTestStats() {
@@ -26,7 +27,9 @@ export default function useTestStats() {
         setState({ stats: data.stats, loading: false, error: '' });
       } catch {
         if (!controller.signal.aborted) {
-          setState({ stats: null, loading: false, error: 'Unable to load test statistics. Please try again.' });
+          const message = 'Unable to load test statistics. Please try again.';
+          setState({ stats: null, loading: false, error: message });
+          toast.error(message, { id: 'load-test-stats' });
         }
       }
     }

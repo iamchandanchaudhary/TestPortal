@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import {
   FaEye,
@@ -22,7 +23,7 @@ const RegisteredUsersPage = () => {
   const { token } = useAdminAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const [detailsModal, setDetailsModal] = useState({ open: false, user: null });
@@ -54,11 +55,13 @@ const RegisteredUsersPage = () => {
       if (data.success) {
         setUsers(data.users);
       } else {
-        setError(data.message || "Failed to fetch users");
+        setLoadFailed(true);
+        toast.error(data.message || "Failed to fetch users", { id: "load-users" });
       }
     } catch (error) {
       console.error("Fetch users error:", error);
-      setError("Connection error. Please try again.");
+      setLoadFailed(true);
+      toast.error("Unable to load users.", { id: "load-users" });
     } finally {
       setLoading(false);
     }
@@ -116,6 +119,7 @@ const RegisteredUsersPage = () => {
           loading: false,
         }));
       } else {
+        toast.error(data.message || "Unable to load user performance.");
         setPerformanceModal((prev) => ({
           ...prev,
           loading: false,
@@ -123,6 +127,7 @@ const RegisteredUsersPage = () => {
       }
     } catch (error) {
       console.error("Fetch performance error:", error);
+      toast.error("Unable to load user performance.");
       setPerformanceModal((prev) => ({
         ...prev,
         loading: false,
@@ -156,13 +161,14 @@ const RegisteredUsersPage = () => {
         // Remove user from list
         setUsers((prev) => prev.filter((u) => u._id !== deleteModal.user._id));
         setDeleteModal({ open: false, user: null, deleting: false });
+        toast.success("User deleted.");
       } else {
-        setError(data.message || "Failed to delete user");
+        toast.error(data.message || "Failed to delete user");
         setDeleteModal((prev) => ({ ...prev, deleting: false }));
       }
     } catch (error) {
       console.error("Delete user error:", error);
-      setError("Connection error. Please try again.");
+      toast.error("Connection error. Please try again.");
       setDeleteModal((prev) => ({ ...prev, deleting: false }));
     }
   };
@@ -227,13 +233,9 @@ const RegisteredUsersPage = () => {
           </div>
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-4 sm:mb-6 text-sm">
-            {error}
-          </div>
-        )}
-
-        {users.length === 0 ? (
+        {loadFailed ? (
+          <p className="py-4 text-sm text-gray-600">Unable to load users.</p>
+        ) : users.length === 0 ? (
           <div className="bg-white border border-gray-200 rounded-xl p-8 sm:p-12 text-center shadow-sm">
             <FaUser className="text-5xl sm:text-6xl text-gray-300 mx-auto mb-4" />
             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Users Found</h2>

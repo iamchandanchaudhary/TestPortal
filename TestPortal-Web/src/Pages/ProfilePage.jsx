@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import {
   HiOutlineUser,
   HiOutlineMail,
@@ -24,8 +25,6 @@ function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [stats, setStats] = useState({ totalTests: 0, avgScore: 0 });
   const [formData, setFormData] = useState({
     name: '',
@@ -61,9 +60,12 @@ function ProfilePage() {
             exam: data.user.exam || '',
             year: data.user.year || '2026',
           });
+        } else {
+          toast.error(data.message || 'Unable to load your profile.', { id: 'load-profile' });
         }
       } catch (error) {
         console.error('Fetch profile error:', error);
+        toast.error('Unable to load your profile.', { id: 'load-profile' });
       }
     };
 
@@ -85,9 +87,12 @@ function ProfilePage() {
             totalTests: data.stats.totalTests,
             avgScore: data.stats.avgScore,
           });
+        } else {
+          toast.error(data.message || 'Unable to load your results.', { id: 'load-profile-results' });
         }
       } catch (error) {
         console.error('Fetch results error:', error);
+        toast.error('Unable to load your results.', { id: 'load-profile-results' });
       }
     };
 
@@ -106,8 +111,6 @@ function ProfilePage() {
 
   const handleSave = async () => {
     setSaving(true);
-    setError('');
-    setSuccess('');
 
     try {
       const response = await fetch(
@@ -132,18 +135,18 @@ function ProfilePage() {
       const data = await response.json();
 
       if (data.success) {
-        setSuccess('Profile updated successfully!');
+        toast.success('Profile updated successfully!');
         setEditing(false);
         // Update the user in AuthContext with new name
         if (user) {
           login({ ...user, name: data.user.name });
         }
       } else {
-        setError(data.message || 'Failed to update profile');
+        toast.error(data.message || 'Failed to update profile');
       }
     } catch (error) {
       console.error('Save profile error:', error);
-      setError('Connection error. Please try again.');
+      toast.error('Connection error. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -188,8 +191,6 @@ function ProfilePage() {
             <button
               onClick={() => {
                 setEditing(false);
-                setError('');
-                setSuccess('');
               }}
               disabled={saving}
               className="border border-gray-300 text-gray-600 cursor-pointer hover:bg-gray-50 font-semibold px-4 lg:px-6 py-2.5 lg:py-3 rounded-lg transition-colors duration-200 text-sm lg:text-base disabled:opacity-50"
@@ -207,18 +208,6 @@ function ProfilePage() {
           </div>
         )}
       </div>
-
-      {/* Messages */}
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-4 text-sm">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-lg mb-4 text-sm">
-          {success}
-        </div>
-      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         {/* Profile Card */}

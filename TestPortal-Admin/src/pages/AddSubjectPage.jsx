@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { FaPlus } from "react-icons/fa";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import useSubjects from "../hooks/useSubjects";
@@ -8,21 +9,17 @@ export default function AddSubjectPage() {
   const { subjects, loading, error, reload, addSubject } = useSubjects(token);
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState("");
-  const [saved, setSaved] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setSaveError("");
-    setSaved(false);
     setSaving(true);
 
     try {
       await addSubject(name.trim());
       setName("");
-      setSaved(true);
+      toast.success("Subject added.");
     } catch (error) {
-      setSaveError(error.message);
+      toast.error(error.message);
     } finally {
       setSaving(false);
     }
@@ -60,8 +57,6 @@ export default function AddSubjectPage() {
             {saving ? "Adding…" : "Add Subject"}
           </button>
         </div>
-        {saveError && <p role="alert" className="mt-3 text-sm text-red-600">{saveError}</p>}
-        {saved && <p role="status" className="mt-3 text-sm text-green-600">Subject added.</p>}
       </form>
 
       <section aria-labelledby="saved-subjects" className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
@@ -69,7 +64,7 @@ export default function AddSubjectPage() {
         {loading && <p role="status" className="text-sm text-gray-500">Loading subjects…</p>}
         {error && (
           <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
-            <p role="alert" className="text-red-600">{error}</p>
+            <p className="text-gray-600">Subjects are unavailable.</p>
             <button type="button" disabled={saving} onClick={reload} className="cursor-pointer font-medium text-blue-600 underline">
               Retry
             </button>

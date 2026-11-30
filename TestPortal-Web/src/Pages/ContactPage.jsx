@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import {
   HiOutlineMail,
   HiOutlineLocationMarker,
   HiOutlinePhone,
   HiOutlineClock,
-  HiOutlineCheckCircle,
   HiOutlineArrowRight,
 } from 'react-icons/hi';
 
@@ -52,7 +52,6 @@ const faqs = [
 
 const ContactPage = () => {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -60,7 +59,7 @@ const ContactPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    toast.error('The contact form is unavailable. Please email us directly.', { id: 'contact-form' });
   };
 
   return (
@@ -109,105 +108,82 @@ const ContactPage = () => {
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
               <h2 className="text-2xl font-bold text-gray-800 mb-1">Send Us a Message</h2>
               <p className="text-gray-500 text-sm mb-6">
-                Fill out the form below and we'll get back to you as soon as possible.
+                For help, email the address listed above.
               </p>
 
-              {submitted ? (
-                <div className="text-center py-10">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <HiOutlineCheckCircle className="text-4xl text-green-600" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-800 mb-2">
-                    Message Sent Successfully!
-                  </h3>
-                  <p className="text-gray-500 mb-6">
-                    Thank you for reaching out. We'll respond within 24 hours.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setForm({ name: '', email: '', subject: '', message: '' });
-                    }}
-                    className="text-[#3475d9] font-medium hover:underline flex items-center gap-1 mx-auto"
-                  >
-                    Send Another Message <HiOutlineArrowRight />
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                        Full Name <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        placeholder="Your name"
-                        value={form.name}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                        Email Address <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        placeholder="Enter email"
-                        value={form.email}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition"
-                      />
-                    </div>
-                  </div>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                      Subject <span className="text-red-500">*</span>
+                      Full Name <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      name="subject"
-                      value={form.subject}
+                    <input
+                      type="text"
+                      name="name"
+                      placeholder="Your name"
+                      value={form.name}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition appearance-none bg-white"
-                    >
-                      <option value="" disabled>Select a topic...</option>
-                      <option value="general">General Inquiry</option>
-                      <option value="support">Technical Support</option>
-                      <option value="feedback">Feedback & Suggestions</option>
-                      <option value="content">Content / Question Request</option>
-                      <option value="bug">Report a Bug</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                      Message <span className="text-red-500">*</span>
-                    </label>
-                    <textarea
-                      name="message"
-                      placeholder="Write your message here..."
-                      value={form.message}
-                      onChange={handleChange}
-                      required
-                      rows={5}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition resize-none"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition"
                     />
                   </div>
-                  <button
-                    type="submit"
-                    className="w-full py-3.5 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Email Address <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      placeholder="Enter email"
+                      value={form.email}
+                      onChange={handleChange}
+                      required
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Subject <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    name="subject"
+                    value={form.subject}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition appearance-none bg-white"
                   >
-                    Send Message
-                    <HiOutlineArrowRight />
-                  </button>
-                </form>
-              )}
+                    <option value="" disabled>Select a topic...</option>
+                    <option value="general">General Inquiry</option>
+                    <option value="support">Technical Support</option>
+                    <option value="feedback">Feedback & Suggestions</option>
+                    <option value="content">Content / Question Request</option>
+                    <option value="bug">Report a Bug</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Message <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    name="message"
+                    placeholder="Write your message here..."
+                    value={form.message}
+                    onChange={handleChange}
+                    required
+                    rows={5}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition resize-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-3.5 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  Send Message
+                  <HiOutlineArrowRight />
+                </button>
+              </form>
             </div>
           </div>
 

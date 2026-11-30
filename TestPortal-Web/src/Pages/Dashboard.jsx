@@ -62,7 +62,7 @@ function Dashboard() {
         {testsLoading ? (
           <p className="text-gray-500 py-4">Loading tests...</p>
         ) : testsError ? (
-          <p role="alert" className="text-red-700 py-4">{testsError}</p>
+          <p className="py-4 text-gray-600">Tests are unavailable.</p>
         ) : tests.length > 0 ? (
           <ActiveTestGrid tests={tests.slice(0, 6)} />
         ) : (
@@ -80,7 +80,7 @@ function Dashboard() {
         {loading ? (
           <p className="text-gray-500 py-4">Loading...</p>
         ) : error ? (
-          <p role="alert" className="text-red-700 py-4">{error}</p>
+          <p className="py-4 text-gray-600">Test statistics are unavailable.</p>
         ) : recentActivity.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {recentActivity.map((activity) => (

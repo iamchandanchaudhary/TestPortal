@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate, Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import useSubjects from "../hooks/useSubjects";
@@ -15,8 +16,6 @@ const AddTestPage = () => {
   const [numberOfQuestions, setNumberOfQuestions] = useState("");
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const durationOptions = [
     { value: 10, label: "10 Minutes" },
@@ -65,36 +64,36 @@ const AddTestPage = () => {
 
   const validateForm = () => {
     if (!testName.trim()) {
-      setError("Test name is required");
+      toast.error("Test name is required");
       return false;
     }
     if (!subjects.some(({ name }) => name === subject)) {
-      setError("Select a saved subject.");
+      toast.error("Select a saved subject.");
       return false;
     }
     if (!duration) {
-      setError("Duration is required");
+      toast.error("Duration is required");
       return false;
     }
     if (!numberOfQuestions) {
-      setError("Number of questions is required");
+      toast.error("Number of questions is required");
       return false;
     }
 
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       if (!q.questionText.trim()) {
-        setError(`Question ${i + 1}: Question text is required`);
+        toast.error(`Question ${i + 1}: Question text is required`);
         return false;
       }
       for (let j = 0; j < q.options.length; j++) {
         if (!q.options[j].trim()) {
-          setError(`Question ${i + 1}: Option ${j + 1} is required`);
+          toast.error(`Question ${i + 1}: Option ${j + 1} is required`);
           return false;
         }
       }
       if (q.correctAnswer === null) {
-        setError(`Question ${i + 1}: Please select the correct answer`);
+        toast.error(`Question ${i + 1}: Please select the correct answer`);
         return false;
       }
     }
@@ -104,8 +103,6 @@ const AddTestPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
 
     if (!validateForm()) return;
 
@@ -137,16 +134,14 @@ const AddTestPage = () => {
       const data = await response.json();
 
       if (data.success) {
-        setSuccess("Test created successfully!");
-        setTimeout(() => {
-          navigate("/test-list");
-        }, 1500);
+        toast.success("Test created successfully!");
+        navigate("/test-list");
       } else {
-        setError(data.message || "Failed to create test");
+        toast.error(data.message || "Failed to create test");
       }
     } catch (error) {
       console.error("Create test error:", error);
-      setError("Connection error. Please try again.");
+      toast.error("Connection error. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -158,18 +153,6 @@ const AddTestPage = () => {
         <h2 className="text-3xl font-bold text-gray-800 mb-2">Add <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">New Test</span></h2>
         <p className="text-gray-500 text-xs sm:text-sm mt-1">Create a new test with questions for students</p>
       </div>
-
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 px-3 sm:px-4 py-2 sm:py-3 rounded-lg mb-4 sm:mb-6 text-sm">
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div className="bg-green-50 border border-green-200 text-green-600 px-3 sm:px-4 py-2 sm:py-3 rounded-lg mb-4 sm:mb-6 text-sm">
-          {success}
-        </div>
-      )}
 
       <form onSubmit={handleSubmit}>
         {/* Test Configuration */}
@@ -211,7 +194,7 @@ const AddTestPage = () => {
               </select>
               {subjectsError && (
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                  <p role="alert" className="text-red-600">{subjectsError}</p>
+                  <p className="text-gray-600">Subjects are unavailable.</p>
                   <button type="button" onClick={reloadSubjects} className="cursor-pointer font-medium text-blue-600 underline">Retry</button>
                 </div>
               )}

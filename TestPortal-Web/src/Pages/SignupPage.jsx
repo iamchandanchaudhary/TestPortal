@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
 import { HiOutlineMail, HiOutlineLockClosed, HiOutlineUser, HiOutlineEye, HiOutlineEyeOff } from 'react-icons/hi';
 import { useAuth } from '../context/AuthContext';
@@ -12,17 +13,15 @@ function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      toast.error('Passwords do not match');
       return;
     }
 
@@ -38,15 +37,15 @@ function SignupPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || 'Registration failed');
-        setLoading(false);
+        toast.error(data.message || 'Registration failed');
         return;
       }
 
       login(data);
+      toast.success('Account created.');
       navigate('/dashboard');
-    } catch (err) {
-      setError('Server error. Please try again.');
+    } catch {
+      toast.error('Server error. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -64,12 +63,6 @@ function SignupPage() {
             <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
               Create Your Account
             </h1>
-
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg text-center">
-                {error}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Name */}

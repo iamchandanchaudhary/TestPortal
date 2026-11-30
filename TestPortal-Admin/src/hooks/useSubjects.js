@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 async function requestSubjects(token, options, errorMessage) {
   const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/admin/subjects`, {
@@ -28,7 +29,10 @@ export default function useSubjects(token) {
         if (!controller.signal.aborted) setSubjects(subjects);
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setError(error.message);
+        if (!controller.signal.aborted) {
+          setError(error.message);
+          toast.error(error.message, { id: "load-subjects" });
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   HiOutlineClock,
@@ -18,7 +19,7 @@ function TestPage() {
   const [test, setTest] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const [currentQ, setCurrentQ] = useState(0);
   const [selected, setSelected] = useState([]);
@@ -51,12 +52,15 @@ function TestPage() {
         setTimeLeft(duration);
         setTotalTime(duration);
         setIsTestActive(true);
+        setLoadFailed(false);
       } else {
-        setError(data.message || 'Failed to load test');
+        setLoadFailed(true);
+        toast.error(data.message || 'Failed to load test.', { id: `load-test-${testId}` });
       }
     } catch (error) {
       console.error('Fetch test error:', error);
-      setError('Connection error. Please try again.');
+      setLoadFailed(true);
+      toast.error('Unable to load the test.', { id: `load-test-${testId}` });
     } finally {
       setLoading(false);
     }
@@ -94,14 +98,15 @@ function TestPage() {
         allowNavigationRef.current = true;
         setIsTestActive(false);
         sessionStorage.setItem('testResult', JSON.stringify(data.result));
+        toast.success('Test submitted.');
         navigate('/test-report', { replace: true });
       } else {
-        setError(data.message || 'Failed to submit test');
+        toast.error(data.message || 'Failed to submit test.');
         setIsSubmitting(false);
       }
     } catch (error) {
       console.error('Submit test error:', error);
-      setError('Connection error. Please try again.');
+      toast.error('Unable to submit the test. Please try again.');
       setIsSubmitting(false);
     }
   }, [selected, timeLeft, totalTime, testId, navigate, isSubmitting, user]);
@@ -212,13 +217,11 @@ function TestPage() {
   useEffect(() => {
     if (loading || timeLeft <= 0) return;
 
-    if (timeLeft === 1) {
-      handleFinish();
-      return;
-    }
-
-    const timer = setInterval(() => setTimeLeft((t) => t - 1), 1000);
-    return () => clearInterval(timer);
+    const timer = setTimeout(() => {
+      setTimeLeft((remaining) => remaining - 1);
+      if (timeLeft === 1) handleFinish();
+    }, 1000);
+    return () => clearTimeout(timer);
   }, [timeLeft, loading, handleFinish]);
 
   const formatTime = (s) => {
@@ -246,13 +249,12 @@ function TestPage() {
     );
   }
 
-  if (error) {
+  if (loadFailed) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 lg:p-8 text-center max-w-md w-full">
           <HiOutlineExclamationCircle className="text-4xl lg:text-5xl text-red-500 mx-auto mb-4" />
-          <h2 className="text-lg lg:text-xl font-bold text-gray-800 mb-2">Error</h2>
-          <p className="text-gray-600 mb-4 text-sm lg:text-base">{error}</p>
+          <h2 className="text-lg lg:text-xl font-bold text-gray-800 mb-4">Test unavailable</h2>
           <button
             onClick={() => navigate('/start-test')}
             className="bg-[#3475d9] hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg text-sm lg:text-base"

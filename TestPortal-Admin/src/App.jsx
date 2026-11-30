@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Toaster } from "react-hot-toast";
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { AdminAuthProvider, useAdminAuth } from "./context/AdminAuthContext";
 import LoginPage from "./pages/LoginPage";
@@ -104,6 +105,9 @@ function App() {
     <Router>
       <AdminAuthProvider>
         <AppRoutes />
+        <Toaster position="bottom-right" toastOptions={{
+          error: { ariaProps: { role: "alert", "aria-live": "assertive" } },
+        }} />
       </AdminAuthProvider>
     </Router>
   );

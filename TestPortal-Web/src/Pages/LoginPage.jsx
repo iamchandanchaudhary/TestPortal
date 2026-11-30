@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
 import { HiOutlineMail, HiOutlineLockClosed, HiOutlineEye, HiOutlineEyeOff } from 'react-icons/hi';
 import { useAuth } from '../context/AuthContext';
@@ -9,14 +10,12 @@ function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
 
     try {
@@ -29,15 +28,15 @@ function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || 'Login failed');
-        setLoading(false);
+        toast.error(data.message || 'Login failed');
         return;
       }
 
       login(data);
+      toast.success('Signed in.');
       navigate('/dashboard');
-    } catch (err) {
-      setError('Server error. Please try again.');
+    } catch {
+      toast.error('Server error. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -55,12 +54,6 @@ function LoginPage() {
             <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
               Login to Your Account
             </h1>
-
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg text-center">
-                {error}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email */}

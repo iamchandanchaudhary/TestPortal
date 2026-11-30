@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   BarChart,
   Bar,
@@ -21,44 +21,12 @@ import {
   HiOutlineCheckCircle,
 } from 'react-icons/hi';
 import DashboardLayout from '../components/DashboardLayout';
-import { useAuth } from '../context/AuthContext';
+import useTestStats from '../hooks/useTestStats';
 
 const COLORS = ['#22c55e', '#ef4444', '#9ca3af'];
 
 function ReportsPage() {
-  const { user } = useAuth();
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/api/tests/user/stats`,
-        {
-          headers: {
-            Authorization: `Bearer ${user?.token}`,
-          },
-        }
-      );
-      const data = await response.json();
-
-      if (data.success) {
-        setStats(data.stats);
-      } else {
-        setError(data.message || 'Failed to load stats');
-      }
-    } catch (err) {
-      console.error('Fetch stats error:', err);
-      setError('Connection error. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { stats, loading, error } = useTestStats();
 
   if (loading) {
     return (
@@ -74,7 +42,7 @@ function ReportsPage() {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center py-20">
-          <div className="text-red-600 text-lg lg:text-xl">{error}</div>
+          <p className="text-gray-600">Reports are unavailable.</p>
         </div>
       </DashboardLayout>
     );

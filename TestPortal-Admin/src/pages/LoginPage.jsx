@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import { FaLock, FaEnvelope, FaEye, FaEyeSlash, FaGraduationCap } from "react-icons/fa";
@@ -7,22 +8,21 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { login } = useAdminAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
     setLoading(true);
 
     const result = await login(email, password);
 
     if (result.success) {
+      toast.success("Signed in.");
       navigate("/dashboard");
     } else {
-      setError(result.message || "Invalid credentials");
+      toast.error(result.message || "Invalid credentials");
     }
 
     setLoading(false);
@@ -38,12 +38,6 @@ const LoginPage = () => {
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Admin Login</h1>
           <p className="text-gray-500 mt-2 text-sm sm:text-base">Test Portal</p>
         </div>
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-6">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit}>
           <div className="mb-6">

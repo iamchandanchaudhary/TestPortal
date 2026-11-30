@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import useSubjects from "../hooks/useSubjects";
@@ -19,7 +20,7 @@ const TestListPage = () => {
   const { token } = useAdminAuth();
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -43,11 +44,13 @@ const TestListPage = () => {
       if (data.success) {
         setTests(data.tests);
       } else {
-        setError(data.message || "Failed to fetch tests");
+        setLoadFailed(true);
+        toast.error(data.message || "Failed to fetch tests", { id: "load-tests" });
       }
     } catch (error) {
       console.error("Fetch tests error:", error);
-      setError("Connection error. Please try again.");
+      setLoadFailed(true);
+      toast.error("Unable to load tests.", { id: "load-tests" });
     } finally {
       setLoading(false);
     }
@@ -99,9 +102,12 @@ const TestListPage = () => {
 
       if (data.success) {
         setViewModal({ open: true, test: data.test });
+      } else {
+        toast.error(data.message || "Unable to view the test.");
       }
     } catch (error) {
       console.error("View test error:", error);
+      toast.error("Unable to view the test.");
     }
   };
 
@@ -120,9 +126,12 @@ const TestListPage = () => {
 
       if (data.success) {
         setEditModal({ open: true, test: data.test });
+      } else {
+        toast.error(data.message || "Unable to edit the test.");
       }
     } catch (error) {
       console.error("Edit test error:", error);
+      toast.error("Unable to edit the test.");
     }
   };
 
@@ -143,9 +152,13 @@ const TestListPage = () => {
       if (data.success) {
         setTests(tests.filter((t) => t._id !== deleteModal.test._id));
         setDeleteModal({ open: false, test: null });
+        toast.success("Test deleted.");
+      } else {
+        toast.error(data.message || "Failed to delete test.");
       }
     } catch (error) {
       console.error("Delete test error:", error);
+      toast.error("Unable to delete the test.");
     }
   };
 
@@ -215,19 +228,15 @@ const TestListPage = () => {
           </div>
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-4 sm:mb-6 text-sm">
-            {error}
-          </div>
-        )}
-
         {(selectedSubject || normalizedSearchQuery) && (
           <div className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">
             Showing {filteredTests.length} of {tests.length} tests
           </div>
         )}
 
-        {tests.length === 0 ? (
+        {loadFailed ? (
+          <p className="py-4 text-sm text-gray-600">Unable to load tests.</p>
+        ) : tests.length === 0 ? (
           <div className="bg-white border border-gray-200 rounded-xl p-8 sm:p-12 text-center shadow-sm">
             <FaQuestionCircle className="text-5xl sm:text-6xl text-gray-300 mx-auto mb-4" />
             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Tests Found</h2>
@@ -475,7 +484,6 @@ const EditModal = ({ test, token, onClose, onSave }) => {
   const [isActive, setIsActive] = useState(test.isActive);
   const [questions, setQuestions] = useState(test.questions);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const hasLegacySubject = test.subject && !subjects.some(({ name }) => name === test.subject);
 
@@ -498,10 +506,8 @@ const EditModal = ({ test, token, onClose, onSave }) => {
   };
 
   const handleSave = async () => {
-    setError("");
-
     if (!subject) {
-      setError("Subject is required");
+      toast.error("Subject is required");
       return;
     }
 
@@ -529,13 +535,14 @@ const EditModal = ({ test, token, onClose, onSave }) => {
       const data = await response.json();
 
       if (data.success) {
+        toast.success("Test updated.");
         onSave(data.test);
       } else {
-        setError(data.message || "Failed to update test");
+        toast.error(data.message || "Failed to update test");
       }
     } catch (error) {
       console.error("Update test error:", error);
-      setError("Connection error. Please try again.");
+      toast.error("Connection error. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -555,12 +562,6 @@ const EditModal = ({ test, token, onClose, onSave }) => {
         </div>
 
         <div className="p-4 sm:p-6 overflow-y-auto flex-1">
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg mb-4 sm:mb-6 text-sm">
-              {error}
-            </div>
-          )}
-
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
             <div className="sm:col-span-2 lg:col-span-1">
               <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
@@ -593,8 +594,8 @@ const EditModal = ({ test, token, onClose, onSave }) => {
               </select>
               {subjectsLoading && <p className="mt-1 text-xs text-gray-500">Loading subjects…</p>}
               {subjectsError && (
-                <p className="mt-1 text-xs text-red-600">
-                  {subjectsError}{" "}
+                <p className="mt-1 text-xs text-gray-600">
+                  Subjects are unavailable.{" "}
                   <button type="button" onClick={reloadSubjects} className="cursor-pointer underline">Retry</button>
                 </p>
               )}
