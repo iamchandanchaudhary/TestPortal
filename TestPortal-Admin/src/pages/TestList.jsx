@@ -163,11 +163,6 @@ const TestListPage = () => {
     }
   };
 
-  const formatDuration = (minutes) => {
-    if (minutes === 60) return "1 Hour";
-    return `${minutes} Min`;
-  };
-
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
@@ -299,7 +294,7 @@ const TestListPage = () => {
                       </span>
                       <span className="flex items-center gap-1 sm:gap-2">
                         <FaClock className="text-[#3475d9]" />
-                        {formatDuration(test.duration)}
+                        {test.duration} min
                       </span>
                       <span className="flex items-center gap-1 sm:gap-2">
                         <FaQuestionCircle className="text-[#3475d9]" />
@@ -435,7 +430,7 @@ const ViewModal = ({ test, onClose }) => {
             </span>
             <span className="bg-blue-50 text-[#3475d9] px-3 sm:px-4 py-2 rounded-lg flex items-center gap-2 border border-blue-200 text-sm">
               <FaClock />
-              {test.duration === 60 ? "1 Hour" : `${test.duration} Min`}
+              {test.duration} min
             </span>
             <span className="bg-green-50 text-green-600 px-3 sm:px-4 py-2 rounded-lg flex items-center gap-2 border border-green-200 text-sm">
               <FaQuestionCircle />
@@ -533,6 +528,11 @@ const EditModal = ({ test, token, onClose, onSave }) => {
       toast.error("Subject is required");
       return;
     }
+    const durationMinutes = Number(duration);
+    if (!Number.isSafeInteger(durationMinutes) || durationMinutes < 1) {
+      toast.error("Enter the duration as a positive whole number of minutes.");
+      return;
+    }
 
     setLoading(true);
 
@@ -548,7 +548,7 @@ const EditModal = ({ test, token, onClose, onSave }) => {
           body: JSON.stringify({
             name: testName,
             subject,
-            duration,
+            duration: durationMinutes,
             isActive,
             questions,
           }),
@@ -624,19 +624,18 @@ const EditModal = ({ test, token, onClose, onSave }) => {
               )}
             </div>
             <div>
-              <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
-                Duration
+              <label htmlFor="edit-test-duration" className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
+                Duration (minutes)
               </label>
-              <select
+              <input
+                id="edit-test-duration"
+                type="number"
+                min={1}
+                step={1}
                 value={duration}
-                onChange={(e) => setDuration(parseInt(e.target.value))}
+                onChange={(e) => setDuration(e.target.value)}
                 className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2 rounded-lg border border-gray-300 focus:border-[#3475d9] outline-none text-sm"
-              >
-                <option value={10}>10 Minutes</option>
-                <option value={20}>20 Minutes</option>
-                <option value={30}>30 Minutes</option>
-                <option value={60}>1 Hour</option>
-              </select>
+              />
             </div>
             <div>
               <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">

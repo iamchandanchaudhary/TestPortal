@@ -1,5 +1,10 @@
 const mongoose = require("mongoose");
 
+const positiveInteger = {
+  validator: (value) => Number.isSafeInteger(value) && value > 0,
+  message: "{PATH} must be a positive whole number",
+};
+
 const questionSchema = new mongoose.Schema({
   questionText: {
     type: String,
@@ -39,12 +44,12 @@ const testSchema = new mongoose.Schema(
     duration: {
       type: Number,
       required: [true, "Duration is required"],
-      enum: [10, 20, 30, 60],
+      validate: positiveInteger,
     },
     numberOfQuestions: {
       type: Number,
       required: [true, "Number of questions is required"],
-      enum: [10, 30, 50, 100],
+      validate: positiveInteger,
     },
     questions: {
       type: [questionSchema],

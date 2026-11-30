@@ -5,6 +5,27 @@ import { useAdminAuth } from "../context/AdminAuthContext";
 import useSubjects from "../hooks/useSubjects";
 import { FaPlus, FaCheck } from "react-icons/fa";
 
+const durationSuggestions = [10, 20, 30, 60];
+const questionSuggestions = [10, 30, 50, 100];
+const questionsPerPage = 100;
+const emptyQuestion = { questionText: "", options: ["", "", "", ""], correctAnswer: null };
+const isPositiveInteger = (value) => Number.isSafeInteger(value) && value > 0;
+
+const NumberSuggestions = ({ values, unit, onSelect }) => (
+  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+    {values.map((value) => (
+      <button
+        key={value}
+        type="button"
+        onClick={() => onSelect(String(value))}
+        className="cursor-pointer rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[#01275f] hover:bg-blue-100"
+      >
+        {value} {unit}
+      </button>
+    ))}
+  </div>
+);
+
 const AddTestPage = () => {
   const { token } = useAdminAuth();
   const navigate = useNavigate();
@@ -14,52 +35,34 @@ const AddTestPage = () => {
   const [subject, setSubject] = useState("");
   const [duration, setDuration] = useState("");
   const [numberOfQuestions, setNumberOfQuestions] = useState("");
-  const [questions, setQuestions] = useState([]);
+  const [questions, setQuestions] = useState({});
+  const [questionPage, setQuestionPage] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const durationOptions = [
-    { value: 10, label: "10 Minutes" },
-    { value: 20, label: "20 Minutes" },
-    { value: 30, label: "30 Minutes" },
-    { value: 60, label: "1 Hour" },
-  ];
-
-  const questionOptions = [
-    { value: 10, label: "10 Questions" },
-    { value: 30, label: "30 Questions" },
-    { value: 50, label: "50 Questions" },
-    { value: 100, label: "100 Questions" },
-  ];
+  const durationMinutes = Number(duration);
+  const questionCount = Number(numberOfQuestions);
+  const firstQuestion = questionPage * questionsPerPage;
+  const visibleQuestionCount = isPositiveInteger(questionCount)
+    ? Math.min(questionsPerPage, questionCount - firstQuestion)
+    : 0;
 
   const handleNumberOfQuestionsChange = (value) => {
-    const num = parseInt(value);
-    setNumberOfQuestions(num);
-
-    const newQuestions = Array.from({ length: num }, (_, index) => ({
-      id: index + 1,
-      questionText: "",
-      options: ["", "", "", ""],
-      correctAnswer: null,
-    }));
-    setQuestions(newQuestions);
+    setNumberOfQuestions(value);
+    setQuestionPage(0);
   };
 
-  const handleQuestionChange = (index, value) => {
-    const updated = [...questions];
-    updated[index].questionText = value;
-    setQuestions(updated);
+  const updateQuestion = (index, update) => {
+    setQuestions((previous) => ({
+      ...previous,
+      [index]: update(previous[index] ?? emptyQuestion),
+    }));
   };
 
   const handleOptionChange = (questionIndex, optionIndex, value) => {
-    const updated = [...questions];
-    updated[questionIndex].options[optionIndex] = value;
-    setQuestions(updated);
-  };
-
-  const handleCorrectAnswerChange = (questionIndex, optionIndex) => {
-    const updated = [...questions];
-    updated[questionIndex].correctAnswer = optionIndex;
-    setQuestions(updated);
+    updateQuestion(questionIndex, (question) => ({
+      ...question,
+      options: question.options.map((option, index) => index === optionIndex ? value : option),
+    }));
   };
 
   const validateForm = () => {
@@ -71,28 +74,31 @@ const AddTestPage = () => {
       toast.error("Select a saved subject.");
       return false;
     }
-    if (!duration) {
-      toast.error("Duration is required");
+    if (!isPositiveInteger(durationMinutes)) {
+      toast.error("Enter the duration as a positive whole number of minutes.");
       return false;
     }
-    if (!numberOfQuestions) {
-      toast.error("Number of questions is required");
+    if (!isPositiveInteger(questionCount)) {
+      toast.error("Enter a positive whole number of questions.");
       return false;
     }
 
-    for (let i = 0; i < questions.length; i++) {
-      const q = questions[i];
+    for (let i = 0; i < questionCount; i++) {
+      const q = questions[i] ?? emptyQuestion;
       if (!q.questionText.trim()) {
+        setQuestionPage(Math.floor(i / questionsPerPage));
         toast.error(`Question ${i + 1}: Question text is required`);
         return false;
       }
       for (let j = 0; j < q.options.length; j++) {
         if (!q.options[j].trim()) {
+          setQuestionPage(Math.floor(i / questionsPerPage));
           toast.error(`Question ${i + 1}: Option ${j + 1} is required`);
           return false;
         }
       }
       if (q.correctAnswer === null) {
+        setQuestionPage(Math.floor(i / questionsPerPage));
         toast.error(`Question ${i + 1}: Please select the correct answer`);
         return false;
       }
@@ -120,13 +126,9 @@ const AddTestPage = () => {
           body: JSON.stringify({
             name: testName,
             subject: subject,
-            duration: parseInt(duration),
-            numberOfQuestions: parseInt(numberOfQuestions),
-            questions: questions.map((q) => ({
-              questionText: q.questionText,
-              options: q.options,
-              correctAnswer: q.correctAnswer,
-            })),
+            duration: durationMinutes,
+            numberOfQuestions: questionCount,
+            questions: Array.from({ length: questionCount }, (_, index) => questions[index]),
           }),
         }
       );
@@ -206,111 +208,142 @@ const AddTestPage = () => {
             </div>
 
             <div>
-              <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
-                Duration
+              <label htmlFor="test-duration" className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
+                Duration (minutes)
               </label>
-              <select
+              <input
+                id="test-duration"
+                type="number"
+                min={1}
+                step={1}
+                required
+                placeholder="Enter minutes"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition text-sm"
-              >
-                <option value="">Select Duration</option>
-                {durationOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              />
+              <NumberSuggestions values={durationSuggestions} unit="min" onSelect={setDuration} />
             </div>
 
             <div>
-              <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
+              <label htmlFor="test-question-count" className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
                 Number of Questions
               </label>
-              <select
+              <input
+                id="test-question-count"
+                type="number"
+                min={1}
+                step={1}
+                required
+                placeholder="Enter question count"
                 value={numberOfQuestions}
                 onChange={(e) => handleNumberOfQuestionsChange(e.target.value)}
                 className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition text-sm"
-              >
-                <option value="">Select Number</option>
-                {questionOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              />
+              <NumberSuggestions values={questionSuggestions} unit="Q" onSelect={handleNumberOfQuestionsChange} />
             </div>
           </div>
         </div>
 
         {/* Questions */}
-        {questions.length > 0 && (
+        {visibleQuestionCount > 0 && (
           <div className="space-y-4 sm:space-y-6">
             <h2 className="text-base sm:text-lg font-bold text-gray-800">
-              Questions ({questions.length})
+              Questions ({questionCount})
             </h2>
 
-            {questions.map((question, qIndex) => (
-              <div
-                key={question.id}
-                className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4 gap-2">
-                  <h3 className="text-base sm:text-lg font-semibold text-gray-800">
-                    Question {qIndex + 1}
-                  </h3>
-                  {question.correctAnswer !== null && (
-                    <span className="bg-green-50 text-green-600 px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1 border border-green-200 w-fit">
-                      <FaCheck className="text-xs" />
-                      Answer Selected
-                    </span>
-                  )}
-                </div>
+            {Array.from({ length: visibleQuestionCount }, (_, index) => {
+              const qIndex = firstQuestion + index;
+              const question = questions[qIndex] ?? emptyQuestion;
+              return (
+                <div
+                  key={qIndex}
+                  className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 shadow-sm"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4 gap-2">
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-800">
+                      Question {qIndex + 1}
+                    </h3>
+                    {question.correctAnswer !== null && (
+                      <span className="bg-green-50 text-green-600 px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1 border border-green-200 w-fit">
+                        <FaCheck className="text-xs" />
+                        Answer Selected
+                      </span>
+                    )}
+                  </div>
 
-                <div className="mb-3 sm:mb-4">
-                  <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
-                    Question Text
-                  </label>
-                  <textarea
-                    value={question.questionText}
-                    onChange={(e) => handleQuestionChange(qIndex, e.target.value)}
-                    className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition resize-none text-sm"
-                    rows={2}
-                    placeholder="Enter your question here..."
-                  />
-                </div>
+                  <div className="mb-3 sm:mb-4">
+                    <label className="block text-gray-700 text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
+                      Question Text
+                    </label>
+                    <textarea
+                      value={question.questionText}
+                      onChange={(e) => {
+                        const questionText = e.target.value;
+                        updateQuestion(qIndex, (draft) => ({ ...draft, questionText }));
+                      }}
+                      className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition resize-none text-sm"
+                      rows={2}
+                      placeholder="Enter your question here..."
+                    />
+                  </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  {question.options.map((option, oIndex) => (
-                    <div key={oIndex} className="flex items-center gap-2 sm:gap-3">
-                      <button
-                        type="button"
-                        onClick={() => handleCorrectAnswerChange(qIndex, oIndex)}
-                        className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold transition text-sm shrink-0 ${question.correctAnswer === oIndex
-                          ? "bg-green-600 text-white"
-                          : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-300"
-                          }`}
-                      >
-                        {String.fromCharCode(65 + oIndex)}
-                      </button>
-                      <input
-                        type="text"
-                        value={option}
-                        onChange={(e) =>
-                          handleOptionChange(qIndex, oIndex, e.target.value)
-                        }
-                        className="flex-1 bg-white text-gray-800 px-3 sm:px-4 py-2 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition text-sm min-w-0"
-                        placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
-                      />
-                    </div>
-                  ))}
-                </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    {question.options.map((option, oIndex) => (
+                      <div key={oIndex} className="flex items-center gap-2 sm:gap-3">
+                        <button
+                          type="button"
+                          onClick={() => updateQuestion(qIndex, (draft) => ({ ...draft, correctAnswer: oIndex }))}
+                          className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold transition text-sm shrink-0 ${question.correctAnswer === oIndex
+                            ? "bg-green-600 text-white"
+                            : "bg-gray-100 text-gray-500 hover:bg-gray-200 border border-gray-300"
+                            }`}
+                        >
+                          {String.fromCharCode(65 + oIndex)}
+                        </button>
+                        <input
+                          type="text"
+                          value={option}
+                          onChange={(e) =>
+                            handleOptionChange(qIndex, oIndex, e.target.value)
+                          }
+                          className="flex-1 bg-white text-gray-800 px-3 sm:px-4 py-2 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition text-sm min-w-0"
+                          placeholder={`Option ${String.fromCharCode(65 + oIndex)}`}
+                        />
+                      </div>
+                    ))}
+                  </div>
 
-                <p className="text-gray-500 text-xs sm:text-sm mt-3 sm:mt-4">
-                  Click on A, B, C, or D to mark the correct answer
-                </p>
+                  <p className="text-gray-500 text-xs sm:text-sm mt-3 sm:mt-4">
+                    Click on A, B, C, or D to mark the correct answer
+                  </p>
+                </div>
+              );
+            })}
+
+            {questionCount > questionsPerPage && (
+              <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
+                <span className="text-gray-600">
+                  Questions {firstQuestion + 1}–{firstQuestion + visibleQuestionCount} of {questionCount}
+                </span>
+                <button
+                  type="button"
+                  disabled={questionPage === 0}
+                  onClick={() => setQuestionPage(questionPage - 1)}
+                  className="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={firstQuestion + visibleQuestionCount === questionCount}
+                  onClick={() => setQuestionPage(questionPage + 1)}
+                  className="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                </button>
               </div>
-            ))}
+            )}
 
             {/* Submit Button */}
             <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 pt-2 sm:pt-4">
