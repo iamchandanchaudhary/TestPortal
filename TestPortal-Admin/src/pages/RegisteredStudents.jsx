@@ -19,7 +19,7 @@ import {
   FaSearch,
 } from "react-icons/fa";
 
-const RegisteredUsersPage = () => {
+const RegisteredStudentsPage = () => {
   const { token } = useAdminAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,12 +56,12 @@ const RegisteredUsersPage = () => {
         setUsers(data.users);
       } else {
         setLoadFailed(true);
-        toast.error(data.message || "Failed to fetch users", { id: "load-users" });
+        toast.error(data.message || "Failed to fetch students", { id: "load-users" });
       }
     } catch (error) {
-      console.error("Fetch users error:", error);
+      console.error("Fetch students error:", error);
       setLoadFailed(true);
-      toast.error("Unable to load users.", { id: "load-users" });
+      toast.error("Unable to load students.", { id: "load-users" });
     } finally {
       setLoading(false);
     }
@@ -119,7 +119,7 @@ const RegisteredUsersPage = () => {
           loading: false,
         }));
       } else {
-        toast.error(data.message || "Unable to load user performance.");
+        toast.error(data.message || "Unable to load student performance.");
         setPerformanceModal((prev) => ({
           ...prev,
           loading: false,
@@ -127,7 +127,7 @@ const RegisteredUsersPage = () => {
       }
     } catch (error) {
       console.error("Fetch performance error:", error);
-      toast.error("Unable to load user performance.");
+      toast.error("Unable to load student performance.");
       setPerformanceModal((prev) => ({
         ...prev,
         loading: false,
@@ -158,16 +158,16 @@ const RegisteredUsersPage = () => {
       const data = await response.json();
 
       if (data.success) {
-        // Remove user from list
+        // Remove student from list
         setUsers((prev) => prev.filter((u) => u._id !== deleteModal.user._id));
         setDeleteModal({ open: false, user: null, deleting: false });
-        toast.success("User deleted.");
+        toast.success("Student deleted.");
       } else {
-        toast.error(data.message || "Failed to delete user");
+        toast.error(data.message || "Failed to delete student");
         setDeleteModal((prev) => ({ ...prev, deleting: false }));
       }
     } catch (error) {
-      console.error("Delete user error:", error);
+      console.error("Delete student error:", error);
       toast.error("Connection error. Please try again.");
       setDeleteModal((prev) => ({ ...prev, deleting: false }));
     }
@@ -200,7 +200,7 @@ const RegisteredUsersPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="text-gray-600 text-lg sm:text-xl">Loading users...</div>
+        <div className="text-gray-600 text-lg sm:text-xl">Loading students...</div>
       </div>
     );
   }
@@ -210,8 +210,8 @@ const RegisteredUsersPage = () => {
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
           <div>
-            <h2 className="text-3xl font-bold text-gray-800 mb-2">Registered <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">Users</span></h2>
-            <p className="text-gray-500 text-xs sm:text-sm mt-1">View and manage all registered users</p>
+            <h2 className="text-3xl font-bold text-gray-800 mb-2">Registered <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">Students</span></h2>
+            <p className="text-gray-500 text-xs sm:text-sm mt-1">View and manage all registered students</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center w-full sm:w-auto">
             <div className="relative w-full sm:w-72">
@@ -220,7 +220,7 @@ const RegisteredUsersPage = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search users..."
+                placeholder="Search students..."
                 className="w-full bg-white text-gray-800 pl-9 pr-3 py-2 rounded-lg border border-gray-300 focus:border-[#3475d9] outline-none text-sm"
               />
             </div>
@@ -234,19 +234,19 @@ const RegisteredUsersPage = () => {
         </div>
 
         {loadFailed ? (
-          <p className="py-4 text-sm text-gray-600">Unable to load users.</p>
+          <p className="py-4 text-sm text-gray-600">Unable to load students.</p>
         ) : users.length === 0 ? (
           <div className="bg-white border border-gray-200 rounded-xl p-8 sm:p-12 text-center shadow-sm">
             <FaUser className="text-5xl sm:text-6xl text-gray-300 mx-auto mb-4" />
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Users Found</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No students Found</h2>
             <p className="text-gray-500 text-sm sm:text-base">
-              No users have registered yet.
+              No students have registered yet.
             </p>
           </div>
         ) : filteredUsers.length === 0 ? (
           <div className="bg-white border border-gray-200 rounded-xl p-8 sm:p-12 text-center shadow-sm">
             <FaUser className="text-5xl sm:text-6xl text-gray-300 mx-auto mb-4" />
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Matching Users</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Matching students</h2>
             <p className="text-gray-500 mb-6 text-sm sm:text-base">
               Try a different search term.
             </p>
@@ -320,7 +320,7 @@ const RegisteredUsersPage = () => {
                             <button
                               onClick={() => handleDeleteClick(user)}
                               className="cursor-pointer flex items-center gap-2 px-2 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition border border-red-200"
-                              title="Delete User"
+                              title="Delete Student"
                             >
                               <FaTrash />
                             </button>
@@ -390,7 +390,7 @@ const RegisteredUsersPage = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white border border-gray-200 rounded-xl w-full max-w-3xl overflow-hidden shadow-xl">
             <div className="py-3 px-8 border-b border-gray-200 flex justify-between items-center">
-              <h2 className="text-lg sm:text-xl font-bold text-gray-800">User Details</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-gray-800">Student Details</h2>
               <button
                 onClick={() => setDetailsModal({ open: false, user: null })}
                 className="p-2 text-gray-500 hover:text-gray-700 transition"
@@ -612,7 +612,7 @@ const RegisteredUsersPage = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white border border-gray-200 rounded-xl w-full max-w-md overflow-hidden shadow-xl">
             <div className="py-3 px-6 border-b border-gray-200 flex justify-between items-center">
-              <h2 className="text-lg sm:text-xl font-bold text-gray-800">Delete User</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-gray-800">Delete Student</h2>
               <button
                 onClick={() => setDeleteModal({ open: false, user: null, deleting: false })}
                 className="p-2 text-gray-500 hover:text-gray-700 transition"
@@ -630,13 +630,13 @@ const RegisteredUsersPage = () => {
               </div>
 
               <p className="text-center text-gray-600 mb-2">
-                Are you sure you want to delete this user?
+                Are you sure you want to delete this student?
               </p>
               <p className="text-center font-semibold text-gray-800 mb-4">
                 {deleteModal.user.name} ({deleteModal.user.email})
               </p>
               <p className="text-center text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
-                This action cannot be undone. All user data including test results will be permanently deleted.
+                This action cannot be undone. All student data including test results will be permanently deleted.
               </p>
             </div>
 
@@ -653,7 +653,7 @@ const RegisteredUsersPage = () => {
                 disabled={deleteModal.deleting}
                 className="cursor-pointer flex-1 py-2.5 sm:py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm disabled:opacity-50"
               >
-                {deleteModal.deleting ? "Deleting..." : "Delete User"}
+                {deleteModal.deleting ? "Deleting..." : "Delete Student"}
               </button>
             </div>
           </div>
@@ -663,4 +663,4 @@ const RegisteredUsersPage = () => {
   );
 };
 
-export default RegisteredUsersPage;
+export default RegisteredStudentsPage;

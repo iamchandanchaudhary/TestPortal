@@ -1,0 +1,124 @@
+{
+  "_id": "6b0c26296ae27bc464241cbb",
+  "name": "Example Test 1",
+  "subject": "English",
+  "duration": 10,
+  "numberOfQuestions": 10,
+  "questions": [
+    {
+      "questionText": "A",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 4,
+      "_id": "6b0c26296ae27bc464241cbc"
+    },
+    {
+      "questionText": "B",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cbd"
+    },
+    {
+      "questionText": "C",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cbe"
+    },
+    {
+      "questionText": "D",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cbf"
+    },
+    {
+      "questionText": "E",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cc0"
+    },
+    {
+      "questionText": "F",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cc1"
+    },
+    {
+      "questionText": "G",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cc2"
+    },
+    {
+      "questionText": "H",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cc3"
+    },
+    {
+      "questionText": "I",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cc4"
+    },
+    {
+      "questionText": "J",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "correctAnswer": 1,
+      "_id": "6b0c26296ae27bc464241cc5"
+    }
+  ],
+  "isActive": true,
+  "createdBy": "admin",
+  "createdAt": "2026-11-29T13:18:33.297Z",
+  "updatedAt": "2026-11-30T02:50:17.230Z",
+  "__v": 0
+}

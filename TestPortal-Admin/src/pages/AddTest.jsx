@@ -3,7 +3,8 @@ import toast from "react-hot-toast";
 import { useNavigate, Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import useSubjects from "../hooks/useSubjects";
-import { FaPlus, FaCheck, FaUpload } from "react-icons/fa";
+import { FaPlus, FaCheck, FaUpload, FaDownload } from "react-icons/fa";
+import exampleQuizUrl from "../assets/example_quiz/Example-Test.json?url&no-inline";
 import { normalizeQuiz } from "../utils/quizImport";
 
 const durationSuggestions = [10, 20, 30, 60];
@@ -188,16 +189,29 @@ const AddTestPage = () => {
           <h2 className="text-3xl font-bold text-gray-800 mb-2">Add <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">New Test</span></h2>
           <p className="text-gray-500 text-xs sm:text-sm mt-1">Create a new test with questions for students</p>
         </div>
-        <input ref={quizInput} type="file" accept=".json,application/json" onChange={handleQuizUpload} hidden />
-        <button
-          type="button"
-          onClick={() => quizInput.current.click()}
-          disabled={loading || importing}
-          className="flex cursor-pointer items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-medium text-[#01275f] transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <FaUpload aria-hidden="true" />
-          {importing ? "Loading quiz…" : "Upload Quiz"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={exampleQuizUrl}
+            download="Example-Test.json"
+            className="flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2.5 text-sm font-medium text-[#01275f] transition hover:bg-blue-50"
+          >
+            <FaDownload aria-hidden="true" />
+            <span>
+              <span className="block">Example Quiz</span>
+              <span className="block text-xs">Download Example Quiz File</span>
+            </span>
+          </a>
+          <input ref={quizInput} type="file" accept=".json,application/json" onChange={handleQuizUpload} hidden />
+          <button
+            type="button"
+            onClick={() => quizInput.current.click()}
+            disabled={loading || importing}
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-medium text-[#01275f] transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <FaUpload aria-hidden="true" />
+            {importing ? "Loading quiz…" : "Upload Quiz"}
+          </button>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit}>

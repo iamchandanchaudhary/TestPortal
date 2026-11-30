@@ -7,7 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import AddTest from "./pages/AddTest";
 import Subjects from "./pages/Subjects";
 import TestList from "./pages/TestList";
-import RegisteredUsers from "./pages/RegisteredUsers";
+import RegisteredStudents from "./pages/RegisteredStudents";
 import TestResults from "./pages/TestResults";
 import TestResultDetails from "./pages/TestResultDetails";
 import AdminSidebar from "./components/AdminSidebar";
@@ -94,7 +94,7 @@ function AppRoutes() {
         <Route path="/add-test" element={<AddTest />} />
         <Route path="/subjects" element={<Subjects />} />
         <Route path="/test-list" element={<TestList />} />
-        <Route path="/users" element={<RegisteredUsers />} />
+        <Route path="/users" element={<RegisteredStudents />} />
         <Route path="/test-results" element={<TestResults />} />
         <Route path="/test-results/:attemptId" element={<TestResultDetails />} />
       </Route>
