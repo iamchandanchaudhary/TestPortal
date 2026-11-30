@@ -7,25 +7,37 @@ import { FaLock, FaEnvelope, FaEye, FaEyeSlash, FaGraduationCap } from "react-ic
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [challenge, setChallenge] = useState("");
+  const [otp, setOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { login } = useAdminAuth();
+  const { login, verifyOtp } = useAdminAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
-    const result = await login(email, password);
+    try {
+      const result = challenge
+        ? await verifyOtp(challenge, otp)
+        : await login(email, password);
 
-    if (result.success) {
-      toast.success("Signed in.");
-      navigate("/dashboard");
-    } else {
-      toast.error(result.message || "Invalid credentials");
+      if (!result.success) {
+        toast.error(result.message || "Sign-in failed");
+      } else if (challenge) {
+        toast.success("Signed in.");
+        navigate("/dashboard");
+      } else {
+        setPassword("");
+        setShowPassword(false);
+        setChallenge(result.challenge);
+      }
+    } catch {
+      toast.error("Unable to save the admin session. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
@@ -35,59 +47,97 @@ const LoginPage = () => {
           <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-r from-[#01275f] to-[#3476d9] mb-3 sm:mb-4">
             <FaGraduationCap className="text-white text-xl sm:text-2xl" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Admin Login</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
+            {challenge ? "Verify Admin Login" : "Admin Login"}
+          </h1>
           <p className="text-gray-500 mt-2 text-sm sm:text-base">Test Portal</p>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-6">
-            <label className="block text-gray-700 text-sm font-medium mb-2">
-              Email Address
-            </label>
-            <div className="relative">
-              <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-white text-gray-800 pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition"
-                placeholder="admin@example.com"
-                required
-              />
+        <form onSubmit={handleSubmit} aria-busy={loading}>
+          <fieldset hidden={Boolean(challenge)} disabled={Boolean(challenge) || loading}>
+            <div className="mb-6">
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Email Address
+              </label>
+              <div className="relative">
+                <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-white text-gray-800 pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition"
+                  placeholder="admin@example.com"
+                  required
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="mb-6">
-            <label className="block text-gray-700 text-sm font-medium mb-2">
-              Password
-            </label>
-            <div className="relative">
-              <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-white text-gray-800 pl-10 pr-12 py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition"
-                placeholder="Enter password"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
+            <div className="mb-6">
+              <label className="block text-gray-700 text-sm font-medium mb-2">
+                Password
+              </label>
+              <div className="relative">
+                <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-white text-gray-800 pl-10 pr-12 py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition"
+                  placeholder="Enter password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
             </div>
-          </div>
+          </fieldset>
+
+          {challenge && (
+            <div className="mb-6">
+              <label htmlFor="admin-otp" className="block text-gray-700 text-sm font-medium mb-2">
+                Verification code
+              </label>
+              <div className="relative">
+                <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  id="admin-otp"
+                  type="text"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  className="w-full bg-white text-gray-800 pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition"
+                  required
+                />
+              </div>
+            </div>
+          )}
 
           <button
             type="submit"
             disabled={loading}
             className="cursor-pointer w-full bg-gradient-to-r from-[#01275f] to-[#3476d9] hover:shadow-lg text-white font-semibold py-3 rounded-lg transition duration-200 disabled:bg-blue-300 disabled:cursor-not-allowed"
           >
-            {loading ? "Logging in..." : "Login"}
+            {loading ? "Checking..." : challenge ? "Verify and sign in" : "Continue"}
           </button>
+          {challenge && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                setChallenge("");
+                setOtp("");
+              }}
+              className="mt-4 w-full text-sm font-medium text-[#01275f] hover:underline disabled:cursor-not-allowed"
+            >
+              Back to login
+            </button>
+          )}
         </form>
       </div>
     </div>

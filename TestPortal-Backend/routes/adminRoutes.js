@@ -1,11 +1,12 @@
 const express = require("express");
 const router = express.Router();
-const { adminLogin, verifyAdmin } = require("../controllers/adminController");
+const { adminLogin, verifyAdminOtp, verifyAdmin } = require("../controllers/adminController");
 const { listTestResults, getTestResult } = require("../controllers/adminTestResultController");
 const { listSubjects, createSubject, updateSubject, deleteSubject } = require("../controllers/subjectController");
 const adminAuth = require("../middleware/adminAuth");
 
 router.post("/login", adminLogin);
+router.post("/login/verify-otp", verifyAdminOtp);
 router.get("/verify", adminAuth, verifyAdmin);
 router.get("/test-results", adminAuth, listTestResults);
 router.get("/test-results/:id", adminAuth, getTestResult);

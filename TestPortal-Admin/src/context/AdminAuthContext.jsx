@@ -50,34 +50,39 @@ export const AdminAuthProvider = ({ children }) => {
     }
   };
 
-  const login = async (email, password) => {
+  const submitLogin = async (path, body) => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/api/admin/login`,
+        `${import.meta.env.VITE_BACKEND_URL}/api/admin${path}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify(body),
         }
       );
 
       const data = await response.json();
 
-      if (data.success) {
-        setToken(data.token);
-        setAdmin(data.admin);
-        localStorage.setItem("adminToken", data.token);
-        localStorage.setItem("adminData", JSON.stringify(data.admin));
-        return { success: true };
-      } else {
-        return { success: false, message: data.message };
-      }
+      return response.ok ? data : { success: false, message: data.message };
     } catch (error) {
       console.error("Login error:", error);
       return { success: false, message: "Connection error. Please try again." };
     }
+  };
+
+  const login = (email, password) => submitLogin("/login", { email, password });
+
+  const verifyOtp = async (challenge, otp) => {
+    const data = await submitLogin("/login/verify-otp", { challenge, otp });
+    if (data.success) {
+      localStorage.setItem("adminToken", data.token);
+      localStorage.setItem("adminData", JSON.stringify(data.admin));
+      setToken(data.token);
+      setAdmin(data.admin);
+    }
+    return data;
   };
 
   const logout = () => {
@@ -92,6 +97,7 @@ export const AdminAuthProvider = ({ children }) => {
     token,
     loading,
     login,
+    verifyOtp,
     logout,
     isAuthenticated: !!admin,
   };
