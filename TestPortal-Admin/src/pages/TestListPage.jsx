@@ -207,7 +207,7 @@ const TestListPage = () => {
 
             <Link
               to="/add-test"
-              className="bg-gradient-to-r from-[#01275f] to-[#3476d9] transition-all duration-200 text-white px-4 py-2 rounded-md text-sm text-center"
+              className="bg-linear-to-r from-[#01275f] to-[#3476d9] transition-all duration-200 text-white px-4 py-2 rounded-md text-sm text-center"
             >
               + Add New Test
             </Link>
@@ -235,7 +235,7 @@ const TestListPage = () => {
             </p>
             <Link
               to="/add-test"
-              className="inline-block bg-gradient-to-r from-[#01275f] to-[#3476d9] text-white px-6 py-3 rounded-lg text-sm hover:shadow-lg transition-all duration-200"
+              className="inline-block bg-linear-to-r from-[#01275f] to-[#3476d9] text-white px-6 py-3 rounded-lg text-sm hover:shadow-lg transition-all duration-200"
             >
               Create Your First Test
             </Link>
@@ -274,8 +274,8 @@ const TestListPage = () => {
                       </h3>
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs border shrink-0 ${test.isActive
-                            ? "bg-green-50 text-green-600 border-green-200"
-                            : "bg-red-50 text-red-600 border-red-200"
+                          ? "bg-green-50 text-green-600 border-green-200"
+                          : "bg-red-50 text-red-600 border-red-200"
                           }`}
                       >
                         {test.isActive ? "Active" : "Inactive"}
@@ -433,8 +433,8 @@ const ViewModal = ({ test, onClose }) => {
                     <div
                       key={oIndex}
                       className={`p-2 rounded flex items-center gap-2 text-sm ${q.correctAnswer === oIndex
-                          ? "bg-green-50 text-green-700 border border-green-200"
-                          : "bg-white text-gray-600 border border-gray-200"
+                        ? "bg-green-50 text-green-700 border border-green-200"
+                        : "bg-white text-gray-600 border border-gray-200"
                         }`}
                     >
                       <span className="font-bold">
@@ -651,8 +651,8 @@ const EditModal = ({ test, token, onClose, onSave }) => {
                         type="button"
                         onClick={() => handleCorrectAnswerChange(qIndex, oIndex)}
                         className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm shrink-0 ${q.correctAnswer === oIndex
-                            ? "bg-green-600 text-white"
-                            : "bg-gray-200 text-gray-500"
+                          ? "bg-green-600 text-white"
+                          : "bg-gray-200 text-gray-500"
                           }`}
                       >
                         {String.fromCharCode(65 + oIndex)}
@@ -683,7 +683,7 @@ const EditModal = ({ test, token, onClose, onSave }) => {
           <button
             onClick={handleSave}
             disabled={loading}
-            className="cursor-pointer px-4 sm:px-6 py-2 bg-gradient-to-r from-[#01275f] to-[#3476d9] hover:shadow-lg transition-all duration-200 text-white rounded-lg disabled:bg-blue-300 text-sm"
+            className="cursor-pointer px-4 sm:px-6 py-2 bg-linear-to-r from-[#01275f] to-[#3476d9] hover:shadow-lg transition-all duration-200 text-white rounded-lg disabled:bg-blue-300 text-sm"
           >
             {loading ? "Saving..." : "Save Changes"}
           </button>

@@ -5,3 +5,63 @@ html {
     scrollbar-width: thin;
     scrollbar-color: #3476d9 transparent;
 }
+
+.admin-shell[data-theme="dark"] {
+    color-scheme: dark;
+    background: #0f172a;
+    color: #e2e8f0;
+    --color-gray-50: #202b3c;
+    --color-gray-100: #273449;
+    --color-gray-200: #344258;
+    --color-gray-300: #526178;
+    --color-gray-400: #8291a7;
+    --color-gray-500: #a7b4c8;
+    --color-gray-600: #b8c5d7;
+    --color-gray-700: #cbd5e1;
+    --color-gray-800: #e2e8f0;
+    --color-gray-900: #f1f5f9;
+    --color-blue-50: #192c46;
+    --color-blue-100: #203b5c;
+    --color-blue-200: #36567d;
+    --color-blue-600: #93c5fd;
+    --color-red-50: #39222e;
+    --color-red-100: #472734;
+    --color-red-200: #63394a;
+    --color-green-50: #17352f;
+    --color-green-100: #1c4137;
+    --color-green-200: #31584c;
+    --color-yellow-50: #382d1e;
+    --color-yellow-100: #473820;
+    --color-yellow-200: #65512c;
+    --color-amber-50: #382d1e;
+    --color-amber-200: #65512c;
+}
+
+.admin-shell[data-theme="dark"] .bg-white {
+    background-color: #172133;
+}
+
+.admin-shell[data-theme="dark"] :is(.text-\[\#01275f\], .text-\[\#3475d9\], .hover\:text-\[\#01275f\]:hover) {
+    color: #93c5fd;
+}
+
+.admin-shell[data-theme="dark"] :is(.text-red-600, .text-red-700) {
+    color: #fca5a5;
+}
+
+.admin-shell[data-theme="dark"] :is(.text-green-600, .text-green-700) {
+    color: #86efac;
+}
+
+.admin-shell[data-theme="dark"] :is(.text-amber-700, .text-yellow-600, .text-orange-600) {
+    color: #fcd34d;
+}
+
+.admin-shell[data-theme="dark"] :is(.text-indigo-600, .text-purple-600) {
+    color: #c4b5fd;
+}
+
+.admin-shell[data-theme="dark"] .bg-clip-text {
+    --tw-gradient-from: #93c5fd;
+    --tw-gradient-to: #60a5fa;
+}
