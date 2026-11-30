@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import useSubjects from "../hooks/useSubjects";
-import { FaPlus, FaCheck } from "react-icons/fa";
+import { FaPlus, FaCheck, FaUpload } from "react-icons/fa";
+import { normalizeQuiz } from "../utils/quizImport";
 
 const durationSuggestions = [10, 20, 30, 60];
 const questionSuggestions = [10, 30, 50, 100];
@@ -32,23 +33,54 @@ const AddTestPage = () => {
   const { subjects, loading: subjectsLoading, error: subjectsError, reload: reloadSubjects } = useSubjects(token);
 
   const [testName, setTestName] = useState("");
-  const [subject, setSubject] = useState("");
+  const [subjectName, setSubjectName] = useState("");
   const [duration, setDuration] = useState("");
   const [numberOfQuestions, setNumberOfQuestions] = useState("");
   const [questions, setQuestions] = useState({});
+  const [importedQuestionCount, setImportedQuestionCount] = useState(0);
   const [questionPage, setQuestionPage] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const quizInput = useRef(null);
 
+  const subject = subjects.find(({ name }) => name.toLowerCase() === subjectName.toLowerCase())?.name ?? "";
   const durationMinutes = Number(duration);
   const questionCount = Number(numberOfQuestions);
+  const displayedQuestionCount = isPositiveInteger(questionCount) ? questionCount : importedQuestionCount;
   const firstQuestion = questionPage * questionsPerPage;
-  const visibleQuestionCount = isPositiveInteger(questionCount)
-    ? Math.min(questionsPerPage, questionCount - firstQuestion)
-    : 0;
+  const visibleQuestionCount = Math.min(questionsPerPage, displayedQuestionCount - firstQuestion);
 
   const handleNumberOfQuestionsChange = (value) => {
     setNumberOfQuestions(value);
     setQuestionPage(0);
+  };
+
+  const handleQuizUpload = async (event) => {
+    const [file] = event.target.files;
+    event.target.value = "";
+    if (!file) return;
+
+    setImporting(true);
+    try {
+      const contents = (await file.text()).replace(/^\uFEFF/, "");
+      const quiz = normalizeQuiz(JSON.parse(contents));
+      if (!quiz) {
+        toast("Choose a quiz JSON file.");
+        return;
+      }
+
+      setTestName(quiz.name);
+      setSubjectName(quiz.subject);
+      setDuration(quiz.duration === null ? "" : String(quiz.duration));
+      handleNumberOfQuestionsChange(quiz.numberOfQuestions === null ? "" : String(quiz.numberOfQuestions));
+      setQuestions({ ...quiz.questions });
+      setImportedQuestionCount(quiz.questions.length);
+      toast.success("Quiz loaded into the form.");
+    } catch {
+      toast("Could not read the quiz. Choose a valid JSON file.");
+    } finally {
+      setImporting(false);
+    }
   };
 
   const updateQuestion = (index, update) => {
@@ -70,7 +102,7 @@ const AddTestPage = () => {
       toast.error("Test name is required");
       return false;
     }
-    if (!subjects.some(({ name }) => name === subject)) {
+    if (!subject) {
       toast.error("Select a saved subject.");
       return false;
     }
@@ -110,7 +142,7 @@ const AddTestPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validateForm()) return;
+    if (loading || importing || !validateForm()) return;
 
     setLoading(true);
 
@@ -151,9 +183,21 @@ const AddTestPage = () => {
 
   return (
     <main className="max-w-4xl px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-      <div className="mb-4 sm:mb-6">
-        <h2 className="text-3xl font-bold text-gray-800 mb-2">Add <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">New Test</span></h2>
-        <p className="text-gray-500 text-xs sm:text-sm mt-1">Create a new test with questions for students</p>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-6">
+        <div>
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">Add <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">New Test</span></h2>
+          <p className="text-gray-500 text-xs sm:text-sm mt-1">Create a new test with questions for students</p>
+        </div>
+        <input ref={quizInput} type="file" accept=".json,application/json" onChange={handleQuizUpload} hidden />
+        <button
+          type="button"
+          onClick={() => quizInput.current.click()}
+          disabled={loading || importing}
+          className="flex cursor-pointer items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-medium text-[#01275f] transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <FaUpload aria-hidden="true" />
+          {importing ? "Loading quiz…" : "Upload Quiz"}
+        </button>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -184,7 +228,7 @@ const AddTestPage = () => {
                 value={subject}
                 required
                 disabled={subjectsLoading || Boolean(subjectsError) || subjects.length === 0}
-                onChange={(e) => setSubject(e.target.value)}
+                onChange={(e) => setSubjectName(e.target.value)}
                 className="w-full bg-white text-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition text-sm disabled:opacity-60"
               >
                 <option value="">{subjectsLoading ? "Loading subjects…" : "Select Subject"}</option>
@@ -249,7 +293,7 @@ const AddTestPage = () => {
         {visibleQuestionCount > 0 && (
           <div className="space-y-4 sm:space-y-6">
             <h2 className="text-base sm:text-lg font-bold text-gray-800">
-              Questions ({questionCount})
+              Questions ({displayedQuestionCount})
             </h2>
 
             {Array.from({ length: visibleQuestionCount }, (_, index) => {
@@ -321,10 +365,10 @@ const AddTestPage = () => {
               );
             })}
 
-            {questionCount > questionsPerPage && (
+            {displayedQuestionCount > questionsPerPage && (
               <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
                 <span className="text-gray-600">
-                  Questions {firstQuestion + 1}–{firstQuestion + visibleQuestionCount} of {questionCount}
+                  Questions {firstQuestion + 1}–{firstQuestion + visibleQuestionCount} of {displayedQuestionCount}
                 </span>
                 <button
                   type="button"
@@ -336,7 +380,7 @@ const AddTestPage = () => {
                 </button>
                 <button
                   type="button"
-                  disabled={firstQuestion + visibleQuestionCount === questionCount}
+                  disabled={firstQuestion + visibleQuestionCount === displayedQuestionCount}
                   onClick={() => setQuestionPage(questionPage + 1)}
                   className="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -355,7 +399,7 @@ const AddTestPage = () => {
               </Link>
               <button
                 type="submit"
-                disabled={loading || subjectsLoading || Boolean(subjectsError) || subjects.length === 0}
+                disabled={loading || importing || subjectsLoading || Boolean(subjectsError) || subjects.length === 0}
                 className="cursor-pointer px-6 sm:px-8 py-2.5 sm:py-3 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white rounded-lg hover:bg-[#236ddb] disabled:bg-blue-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm hover:shadow-lg transition-all duration-200"
               >
                 {loading ? (
