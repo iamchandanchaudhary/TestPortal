@@ -146,7 +146,7 @@ export default function SubjectPage() {
     <main className="max-w-4xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800">Subjects</h1>
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">Subjects <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">List</span></h2>
           <p className="mt-2 text-sm text-gray-500">Manage the subjects available when setting up tests.</p>
         </div>
         <button type="button" disabled={busy || loading} onClick={() => openEditor()} className={primaryButton}>

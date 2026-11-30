@@ -289,12 +289,13 @@ const submitTest = async (req, res) => {
         unanswered,
         score,
         timeTaken,
-        answers: answers.map((answer, index) => ({
+        answers: questionResults.map((question, index) => ({
           questionIndex: index,
-          userAnswer: answer,
-          isCorrect: answer !== null && answer !== undefined
-            ? answer === test.questions[index].correctAnswer
-            : null,
+          questionText: question.question,
+          options: question.options,
+          correctAnswer: question.correctAnswer,
+          userAnswer: question.userAnswer,
+          isCorrect: question.isCorrect,
         })),
       });
 
@@ -356,6 +357,7 @@ const getUserTestStats = async (req, res) => {
   try {
     const results = await TestResult.find({ user: req.user._id })
       .sort({ createdAt: -1 })
+      .select("-answers")
       .populate("test", "subject");
 
     if (results.length === 0) {

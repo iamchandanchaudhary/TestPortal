@@ -8,6 +8,7 @@ import { useAdminAuth } from "../context/AdminAuthContext";
 import {
   Activity,
   Book,
+  BookOpen,
   ClipboardCheck,
   LayoutDashboard,
   Megaphone,
@@ -31,13 +32,13 @@ const adminNavigation = [
     items: [
       { path: "/add-test", label: "Add Test", icon: FaPlus },
       { path: "/test-list", label: "Test List", icon: ClipboardCheck },
-      { path: "/subjects", label: "Subjects", icon: Book },
+      { path: "/subjects", label: "Subjects", icon: BookOpen },
     ],
   },
   {
     category: "Users",
     items: [
-      { path: "/users", label: "Users", icon: FaUsers },
+      { path: "/users", label: "Students", icon: FaUsers },
       { path: "/test-results", label: "Test Results", icon: Trophy },
     ],
   },
@@ -61,6 +62,7 @@ const menuLinkClass = ({ isActive }) =>
 
 export function AdminBreadcrumb() {
   const { pathname } = useLocation();
+  const isAttemptDetails = matchPath("/test-results/:attemptId", pathname);
   const currentPage = adminNavigation.flatMap(({ items }) => items).find(({ path }) => matchPath(path, pathname));
 
   return (
@@ -71,7 +73,15 @@ export function AdminBreadcrumb() {
         <Link to="/dashboard" className="text-gray-500 hover:text-blue-600">Admin</Link>
       )}
       <FiChevronRight aria-hidden="true" className="shrink-0 text-gray-400" />
-      <span aria-current="page" className="truncate font-semibold text-gray-900">{currentPage?.label}</span>
+      {isAttemptDetails && (
+        <>
+          <Link to="/test-results" className="shrink-0 text-gray-500 hover:text-blue-600">Test Results</Link>
+          <FiChevronRight aria-hidden="true" className="shrink-0 text-gray-400" />
+        </>
+      )}
+      <span aria-current="page" className="truncate font-semibold text-gray-900">
+        {isAttemptDetails ? "Attempt Details" : currentPage?.label}
+      </span>
     </nav>
   );
 }
@@ -124,7 +134,7 @@ export default function AdminSidebar() {
               <ul className="space-y-1">
                 {items.map((item) => (
                   <li key={item.path}>
-                    <NavLink to={item.path} end className={menuLinkClass} onClick={() => setIsMenuOpen(false)}>
+                    <NavLink to={item.path} end={item.path !== "/test-results"} className={menuLinkClass} onClick={() => setIsMenuOpen(false)}>
                       <item.icon aria-hidden="true" className="size-5 shrink-0" />
                       {item.label}
                     </NavLink>
