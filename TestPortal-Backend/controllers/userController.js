@@ -1,6 +1,40 @@
 const User = require("../models/User");
 const TestResult = require("../models/TestResult");
 
+const createStudent = async (req, res) => {
+  const { name, email, password } = req.body ?? {};
+  const studentName = typeof name === "string" ? name.trim() : "";
+  const studentEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+
+  if (!studentName || !/^[^\s@]+@[^\s@]+$/.test(studentEmail)) {
+    return res.status(400).json({ success: false, message: "Enter a name and a valid email address." });
+  }
+  if (typeof password !== "string" || password.length < 6) {
+    return res.status(400).json({ success: false, message: "Use at least 6 characters for the password." });
+  }
+  if (Buffer.byteLength(password, "utf8") > 72) {
+    return res.status(400).json({ success: false, message: "Use a shorter password. The maximum is 72 bytes." });
+  }
+
+  try {
+    const { _id, phone, college, exam, year, createdAt } = await User.create({
+      name: studentName,
+      email: studentEmail,
+      password,
+    });
+    res.status(201).json({
+      success: true,
+      student: { _id, name: studentName, email: studentEmail, phone, college, exam, year, createdAt },
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ success: false, message: "A student with this email already exists." });
+    }
+    console.error("Create student error:", error.name);
+    res.status(500).json({ success: false, message: "Unable to create the student." });
+  }
+};
+
 const getStudentOptions = async (req, res) => {
   try {
     const students = await User.find().select("name email").sort({ name: 1, email: 1 }).lean();
@@ -259,6 +293,7 @@ const getMyResults = async (req, res) => {
 };
 
 module.exports = {
+  createStudent,
   getStudentOptions,
   getAllUsers,
   getUserById,

@@ -1,11 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { useAdminAuth } from "../context/AdminAuthContext";
+import AddStudentDialog from "../components/AddStudentDialog";
 import {
   FaEye,
   FaChartLine,
   FaTimes,
   FaUser,
+  FaUserPlus,
   FaEnvelope,
   FaCalendarAlt,
   FaClipboardList,
@@ -25,6 +27,7 @@ const RegisteredStudentsPage = () => {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const addStudentDialog = useRef(null);
 
   const [detailsModal, setDetailsModal] = useState({ open: false, user: null });
   const [performanceModal, setPerformanceModal] = useState({
@@ -95,6 +98,12 @@ const RegisteredStudentsPage = () => {
 
   const handleViewDetails = (user) => {
     setDetailsModal({ open: true, user });
+  };
+
+  const handleStudentCreated = (student) => {
+    setUsers((current) => [student, ...current]);
+    setSearchQuery("");
+    toast.success("Student created.");
   };
 
   const handleViewPerformance = async (user) => {
@@ -208,12 +217,12 @@ const RegisteredStudentsPage = () => {
   return (
     <>
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
           <div>
             <h2 className="text-3xl font-bold text-gray-800 mb-2">Registered <span className="bg-linear-to-r from-[#01275f] to-[#3476d9] bg-clip-text text-transparent">Students</span></h2>
             <p className="text-gray-500 text-xs sm:text-sm mt-1">View and manage all registered students</p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-2 sm:items-center w-full sm:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <div className="relative w-full sm:w-72">
               <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
               <input
@@ -230,12 +239,19 @@ const RegisteredStudentsPage = () => {
               <span className="text-gray-800 font-bold text-sm">{filteredUsers.length}</span>
               <span className="text-gray-500 text-sm"> / {users.length}</span>
             </div>
+            <button
+              type="button"
+              onClick={() => addStudentDialog.current.showModal()}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#3475d9] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#236ddb]"
+            >
+              <FaUserPlus aria-hidden="true" />
+              Add Student
+            </button>
           </div>
         </div>
 
-        {loadFailed ? (
-          <p className="py-4 text-sm text-gray-600">Unable to load students.</p>
-        ) : users.length === 0 ? (
+        {loadFailed && <p className="py-4 text-sm text-gray-600">Unable to load the full student list.</p>}
+        {users.length === 0 ? !loadFailed && (
           <div className="bg-white border border-gray-200 rounded-xl p-8 sm:p-12 text-center shadow-sm">
             <FaUser className="text-5xl sm:text-6xl text-gray-300 mx-auto mb-4" />
             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No students Found</h2>
@@ -384,6 +400,8 @@ const RegisteredStudentsPage = () => {
           </>
         )}
       </main>
+
+      <AddStudentDialog dialogRef={addStudentDialog} token={token} onCreated={handleStudentCreated} />
 
       {/* Details Modal */}
       {detailsModal.open && detailsModal.user && (
