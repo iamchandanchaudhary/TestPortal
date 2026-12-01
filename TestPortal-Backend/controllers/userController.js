@@ -1,6 +1,16 @@
 const User = require("../models/User");
 const TestResult = require("../models/TestResult");
 
+const getStudentOptions = async (req, res) => {
+  try {
+    const students = await User.find().select("name email").sort({ name: 1, email: 1 }).lean();
+    res.json({ success: true, students });
+  } catch (error) {
+    console.error("List student options error:", error);
+    res.status(500).json({ success: false, message: "Unable to load registered students." });
+  }
+};
+
 // Get all registered users (admin only)
 const getAllUsers = async (req, res) => {
   try {
@@ -249,6 +259,7 @@ const getMyResults = async (req, res) => {
 };
 
 module.exports = {
+  getStudentOptions,
   getAllUsers,
   getUserById,
   getUserPerformance,

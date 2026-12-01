@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const {
+  getStudentOptions,
   getAllUsers,
   getUserById,
   getUserPerformance,
@@ -19,6 +20,7 @@ router.get("/profile/results", userAuth, getMyResults);
 
 // Admin routes (protected by admin auth)
 router.get("/all", adminAuth, getAllUsers);
+router.get("/student-options", adminAuth, getStudentOptions);
 router.get("/:id", adminAuth, getUserById);
 router.get("/:id/performance", adminAuth, getUserPerformance);
 router.delete("/:id", adminAuth, deleteUser);

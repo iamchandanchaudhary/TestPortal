@@ -30,8 +30,12 @@ router.get("/user/stats", userAuth, getUserTestStats);
 
 // Public routes (for users/frontend)
 router.get("/public/subjects", listSubjects);
-router.get("/public/active", getActiveTests);
-router.get("/public/:id", getTestForAttempt);
-router.post("/public/:id/submit", optionalUserAuth, submitTest);
+const privateTestResponse = (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+};
+router.get("/public/active", privateTestResponse, optionalUserAuth, getActiveTests);
+router.get("/public/:id", privateTestResponse, optionalUserAuth, getTestForAttempt);
+router.post("/public/:id/submit", privateTestResponse, optionalUserAuth, submitTest);
 
 module.exports = router;

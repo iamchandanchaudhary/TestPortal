@@ -65,6 +65,14 @@ const testSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    assignedStudent: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    assignedStudents: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+      default: undefined,
+    },
     createdBy: {
       type: String,
       default: "admin",

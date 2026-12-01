@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import useSubjects from "../hooks/useSubjects";
+import TestVisibilityFields from "../components/TestVisibilityFields";
 import {
   FaEye,
   FaEdit,
@@ -500,10 +501,13 @@ const EditModal = ({ test, token, onClose, onSave }) => {
   const [subject, setSubject] = useState(test.subject || "");
   const [duration, setDuration] = useState(test.duration);
   const [isActive, setIsActive] = useState(test.isActive);
+  const [assignedStudents, setAssignedStudents] = useState(undefined);
   const [questions, setQuestions] = useState(test.questions);
   const [loading, setLoading] = useState(false);
 
   const hasLegacySubject = test.subject && !subjects.some(({ name }) => name === test.subject);
+  const savedAssignment = test.assignedStudents ?? (test.assignedStudent ? [test.assignedStudent] : null);
+  const selectedStudents = assignedStudents === undefined ? savedAssignment : assignedStudents;
 
   const handleQuestionChange = (index, value) => {
     const updated = [...questions];
@@ -528,6 +532,10 @@ const EditModal = ({ test, token, onClose, onSave }) => {
       toast.error("Subject is required");
       return;
     }
+    if (selectedStudents?.length === 0) {
+      toast.error("Select at least one registered student.");
+      return;
+    }
     const durationMinutes = Number(duration);
     if (!Number.isSafeInteger(durationMinutes) || durationMinutes < 1) {
       toast.error("Enter the duration as a positive whole number of minutes.");
@@ -550,6 +558,7 @@ const EditModal = ({ test, token, onClose, onSave }) => {
             subject,
             duration: durationMinutes,
             isActive,
+            assignedStudents,
             questions,
           }),
         }
@@ -652,6 +661,9 @@ const EditModal = ({ test, token, onClose, onSave }) => {
             </div>
           </div>
 
+          <div className="mb-4 sm:mb-6">
+            <TestVisibilityFields value={selectedStudents} onChange={setAssignedStudents} disabled={loading} />
+          </div>
           <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-3 sm:mb-4">Questions</h3>
           <div className="space-y-3 sm:space-y-4">
             {questions.map((q, qIndex) => (

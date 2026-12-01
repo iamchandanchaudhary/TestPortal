@@ -15,10 +15,11 @@ function TestPage() {
   const navigate = useNavigate();
   const { testId } = useParams();
   const { user, scrollUp } = useAuth();
+  const token = user?.token;
 
   const [test, setTest] = useState(null);
   const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedRequest, setLoadedRequest] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -28,43 +29,58 @@ function TestPage() {
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showQuestionNav, setShowQuestionNav] = useState(false);
-  const [isTestActive, setIsTestActive] = useState(false);
+  const [testActive, setIsTestActive] = useState(false);
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const [pendingLeavePath, setPendingLeavePath] = useState(null);
   const allowNavigationRef = useRef(false);
+  const loading = loadedRequest?.testId !== testId || loadedRequest?.token !== token;
+  const isTestActive = !loading && testActive;
 
   useEffect(() => {
-    fetchTest();
-  }, [testId]);
+    const controller = new AbortController();
 
-  const fetchTest = async () => {
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/api/tests/public/${testId}`
-      );
-      const data = await response.json();
+    async function fetchTest() {
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_BACKEND_URL}/api/tests/public/${testId}`,
+          {
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            signal: controller.signal,
+          }
+        );
+        const data = await response.json();
+        if (controller.signal.aborted) return;
 
-      if (data.success) {
+        if (!response.ok || !data.success) {
+          setIsTestActive(false);
+          setLoadFailed(true);
+          toast.error(data.message || 'Failed to load test.', { id: `load-test-${testId}` });
+          return;
+        }
+
         setTest(data.test);
         setQuestions(data.test.questions);
+        setCurrentQ(0);
         setSelected(Array(data.test.questions.length).fill(null));
         const duration = data.test.duration * 60;
         setTimeLeft(duration);
         setTotalTime(duration);
         setIsTestActive(true);
         setLoadFailed(false);
-      } else {
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error('Fetch test error:', error);
+        setIsTestActive(false);
         setLoadFailed(true);
-        toast.error(data.message || 'Failed to load test.', { id: `load-test-${testId}` });
+        toast.error('Unable to load the test.', { id: `load-test-${testId}` });
+      } finally {
+        if (!controller.signal.aborted) setLoadedRequest({ testId, token });
       }
-    } catch (error) {
-      console.error('Fetch test error:', error);
-      setLoadFailed(true);
-      toast.error('Unable to load the test.', { id: `load-test-${testId}` });
-    } finally {
-      setLoading(false);
     }
-  };
+
+    fetchTest();
+    return () => controller.abort();
+  }, [testId, token]);
 
   const handleFinish = useCallback(async () => {
     if (isSubmitting) return;

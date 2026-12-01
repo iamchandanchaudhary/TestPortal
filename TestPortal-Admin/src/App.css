@@ -1,5 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
+.student-picker-popover {
+    position-anchor: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block;
+    justify-self: start;
+    width: anchor-size(width, min(36rem, calc(100vw - 2rem)));
+}
+
 html {
     scroll-behavior: smooth;
     scrollbar-width: thin;

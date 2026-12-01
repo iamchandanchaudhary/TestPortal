@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { useNavigate, Link } from "react-router-dom";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import useSubjects from "../hooks/useSubjects";
+import TestVisibilityFields from "../components/TestVisibilityFields";
 import { FaPlus, FaCheck, FaUpload, FaDownload } from "react-icons/fa";
 import exampleQuizUrl from "../assets/example_quiz/Example-Test.json?url&no-inline";
 import { normalizeQuiz } from "../utils/quizImport";
@@ -35,6 +36,7 @@ const AddTestPage = () => {
 
   const [testName, setTestName] = useState("");
   const [subjectName, setSubjectName] = useState("");
+  const [assignedStudents, setAssignedStudents] = useState(null);
   const [duration, setDuration] = useState("");
   const [numberOfQuestions, setNumberOfQuestions] = useState("");
   const [questions, setQuestions] = useState({});
@@ -107,6 +109,10 @@ const AddTestPage = () => {
       toast.error("Select a saved subject.");
       return false;
     }
+    if (assignedStudents?.length === 0) {
+      toast.error("Select at least one registered student.");
+      return false;
+    }
     if (!isPositiveInteger(durationMinutes)) {
       toast.error("Enter the duration as a positive whole number of minutes.");
       return false;
@@ -159,6 +165,7 @@ const AddTestPage = () => {
           body: JSON.stringify({
             name: testName,
             subject: subject,
+            assignedStudents,
             duration: durationMinutes,
             numberOfQuestions: questionCount,
             questions: Array.from({ length: questionCount }, (_, index) => questions[index]),
@@ -302,6 +309,9 @@ const AddTestPage = () => {
               />
               <NumberSuggestions values={questionSuggestions} unit="Q" onSelect={handleNumberOfQuestionsChange} />
             </div>
+          </div>
+          <div className="mt-4 sm:mt-6">
+            <TestVisibilityFields value={assignedStudents} onChange={setAssignedStudents} disabled={loading} />
           </div>
         </div>
 

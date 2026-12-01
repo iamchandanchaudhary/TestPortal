@@ -1,11 +1,42 @@
+const { isObjectIdOrHexString } = require("mongoose");
 const Test = require("../models/Test");
 const TestResult = require("../models/TestResult");
 const Subject = require("../models/Subject");
+const User = require("../models/User");
 
 const findSubject = (name) =>
   typeof name === "string" && name.trim()
     ? Subject.findByName(name).select("name")
     : null;
+
+function requestedAssignment({ assignedStudents, assignedStudent }) {
+  if (assignedStudents !== undefined) return assignedStudents;
+  return assignedStudent == null ? assignedStudent : [assignedStudent];
+}
+
+async function validateStudentAssignment(value, previousStudents = []) {
+  if (value === null) return { students: null };
+  if (!Array.isArray(value) || !value.length || !value.every((id) => typeof id === "string" && isObjectIdOrHexString(id))) {
+    return { error: "Select at least one registered student." };
+  }
+
+  const students = [...new Set(value.map((id) => id.toLowerCase()))];
+  const previousIds = new Set(previousStudents.map(String));
+  const newStudents = students.filter((id) => !previousIds.has(id));
+  if (newStudents.length && await User.countDocuments({ _id: { $in: newStudents } }) !== newStudents.length) {
+    return { error: "One or more selected students are no longer registered." };
+  }
+  return { students };
+}
+
+const unrestrictedTest = { assignedStudents: null, assignedStudent: null };
+const studentVisibility = (user) => user
+  ? { $or: [unrestrictedTest, { assignedStudents: user._id }, { assignedStudents: null, assignedStudent: user._id }] }
+  : unrestrictedTest;
+
+const findStudentTest = (id, user) => isObjectIdOrHexString(id)
+  ? Test.findOne({ _id: id, ...studentVisibility(user) })
+  : null;
 
 const createTest = async (req, res) => {
   try {
@@ -30,12 +61,18 @@ const createTest = async (req, res) => {
       return res.status(400).json({ success: false, message: "Select a saved subject." });
     }
 
+    const assignment = await validateStudentAssignment(requestedAssignment(req.body) ?? null);
+    if (assignment.error) {
+      return res.status(400).json({ success: false, message: assignment.error });
+    }
+
     const test = new Test({
       name,
       subject: savedSubject.name,
       duration,
       numberOfQuestions,
       questions,
+      assignedStudents: assignment.students,
     });
 
     await test.save();
@@ -126,6 +163,17 @@ const updateTest = async (req, res) => {
     if (questions) test.questions = questions;
     if (typeof isActive === "boolean") test.isActive = isActive;
 
+    const assignmentValue = requestedAssignment(req.body);
+    if (assignmentValue !== undefined) {
+      const previousStudents = test.assignedStudents ?? (test.assignedStudent ? [test.assignedStudent] : []);
+      const assignment = await validateStudentAssignment(assignmentValue, previousStudents);
+      if (assignment.error) {
+        return res.status(400).json({ success: false, message: assignment.error });
+      }
+      test.assignedStudents = assignment.students;
+      test.assignedStudent = undefined;
+    }
+
     await test.save();
 
     res.status(200).json({
@@ -170,8 +218,8 @@ const deleteTest = async (req, res) => {
 
 const getActiveTests = async (req, res) => {
   try {
-    const tests = await Test.find({ isActive: true })
-      .select("-questions")
+    const tests = await Test.find({ isActive: true, ...studentVisibility(req.user) })
+      .select("-questions -assignedStudent -assignedStudents")
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -192,7 +240,7 @@ const getTestForAttempt = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const test = await Test.findById(id);
+    const test = await findStudentTest(id, req.user);
 
     if (!test) {
       return res.status(404).json({
@@ -238,7 +286,7 @@ const submitTest = async (req, res) => {
     const { id } = req.params;
     const { answers, timeTaken } = req.body;
 
-    const test = await Test.findById(id);
+    const test = await findStudentTest(id, req.user);
 
     if (!test) {
       return res.status(404).json({
