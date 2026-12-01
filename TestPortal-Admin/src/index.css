@@ -1,1 +1,4 @@
 @import "tailwindcss";
+
+/* Let explicit dark utilities take priority over the admin theme defaults. */
+@custom-variant dark (&:is(.admin-shell[data-theme="dark"], .admin-shell[data-theme="dark"] *));

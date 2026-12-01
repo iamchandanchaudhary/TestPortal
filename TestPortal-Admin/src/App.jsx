@@ -61,8 +61,12 @@ const ProtectedLayout = () => {
     localStorage.setItem("test-portal-admin-theme", nextTheme);
   };
 
+  const shellColors = theme === "dark"
+    ? "scheme-dark bg-[#0f172a] text-[#e2e8f0]"
+    : "bg-linear-to-r from-[#bbdcfc] via-[#e9e4fc] to-[#d6d6fe]";
+
   return (
-    <div className="admin-shell min-h-screen bg-linear-to-r from-[#bbdcfc] via-[#e9e4fc] to-[#d6d6fe] md:flex" data-theme={theme}>
+    <div className={`admin-shell min-h-screen md:flex ${shellColors}`} data-theme={theme}>
       <AdminSidebar />
       <div className="min-w-0 flex-1">
         <Navbar theme={theme} onToggleTheme={toggleTheme} />

@@ -39,7 +39,7 @@ export default function Navbar({ theme, onToggleTheme }) {
   ];
 
   return (
-    <header className="relative z-30 border-b border-gray-200 bg-white md:sticky md:top-0">
+    <header className="relative z-30 border-b border-gray-200 bg-linear-to-r from-[#bbdcfc] via-[#e9e4fc] to-[#d6d6fe] dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#0f172a] md:sticky md:top-0">
       <div className="grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3 sm:gap-x-4 sm:px-6 lg:grid-cols-[minmax(11rem,1fr)_minmax(11rem,25rem)_auto]">
         <AdminBreadcrumb />
 

@@ -57,7 +57,7 @@ const adminNavigation = [
 ];
 
 const menuLinkClass = ({ isActive }) =>
-  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-blue-100 text-[#01275f]" : "text-gray-700 hover:bg-blue-50 hover:text-[#01275f]"
+  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-white text-[#01275f]" : "text-gray-700 hover:bg-blue-50 hover:text-[#01275f]"
   }`;
 
 export function AdminBreadcrumb() {
@@ -97,7 +97,7 @@ export default function AdminSidebar() {
   };
 
   return (
-    <aside className="sticky top-0 z-40 flex flex-col border-b border-blue-100 bg-white shadow-sm md:h-dvh md:w-56 md:shrink-0 md:self-start md:border-r md:border-b-0 lg:w-64">
+    <aside className="sticky top-0 z-40 flex flex-col border-b border-blue-100 bg-linear-to-r from-[#bbdcfc] via-[#e9e4fc] to-[#d6d6fe] dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#0f172a] shadow-sm md:h-dvh md:w-56 md:shrink-0 md:self-start md:border-r md:border-b-0 lg:w-64">
       <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-5">
         <Link to="/dashboard" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#01275f] text-xl text-white">
