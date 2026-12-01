@@ -199,12 +199,12 @@ function TestPage() {
       return;
     }
 
-    navigate('/start-test', { replace: true });
+    navigate('/quiz-list', { replace: true });
   };
 
   const handleExitQuizClick = () => {
     if (isSubmitting) return;
-    setPendingLeavePath('/start-test');
+    setPendingLeavePath(null);
     setShowLeaveConfirm(true);
   };
 
@@ -256,7 +256,7 @@ function TestPage() {
           <HiOutlineExclamationCircle className="text-4xl lg:text-5xl text-red-500 mx-auto mb-4" />
           <h2 className="text-lg lg:text-xl font-bold text-gray-800 mb-4">Test unavailable</h2>
           <button
-            onClick={() => navigate('/start-test')}
+            onClick={() => navigate('/quiz-list')}
             className="bg-[#3475d9] hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg text-sm lg:text-base"
           >
             Go Back
@@ -361,8 +361,24 @@ function TestPage() {
         </aside>
 
         {/* Main Question Area */}
-        <main className="flex-1 p-4 lg:p-8 lg:ml-56 mt-20">
+        <main className="flex-1 p-4 lg:p-8 lg:ml-56 mt-14">
           <div className="max-w-3xl mx-auto">
+            <div className="mb-4 flex justify-end gap-2 sm:hidden">
+              <button
+                onClick={handleExitQuizClick}
+                disabled={isSubmitting}
+                className="p-2 rounded-md border border-red-300 bg-white px-4 text-sm font-semibold text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-60"
+              >
+                Exit Quiz
+              </button>
+              <button
+                onClick={() => setShowSubmitConfirm(true)}
+                disabled={isSubmitting}
+                className="p-2 rounded-md bg-linear-to-r from-[#01275f] to-[#3476d9] px-4 text-sm font-semibold text-white cursor-pointer disabled:opacity-60"
+              >
+                {isSubmitting ? 'Submitting...' : 'Submit'}
+              </button>
+            </div>
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-8">
               {/* Question */}
               <div className="mb-4 lg:mb-6">
@@ -414,27 +430,20 @@ function TestPage() {
               <button
                 onClick={() => setCurrentQ((c) => Math.max(0, c - 1))}
                 disabled={currentQ === 0}
+                aria-label="Previous question"
                 className="flex items-center gap-1 px-3 lg:px-5 py-2 lg:py-2.5 font-semibold text-gray-700 bg-white border-2 border-gray-300 rounded-lg hover:border-blue-400 hover:text-[#3475d9] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer text-sm lg:text-base"
               >
                 <HiOutlineChevronLeft />
-                <span className="hidden sm:inline">Previous</span>
-              </button>
-
-              {/* Mobile Submit Button */}
-              <button
-                onClick={() => setShowSubmitConfirm(true)}
-                disabled={isSubmitting}
-                className="sm:hidden flex-1 mx-2 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold py-2 rounded-lg transition-colors cursor-pointer disabled:bg-green-400 text-sm"
-              >
-                Submit
+                <span className="inline">Previous</span>
               </button>
 
               {currentQ < questions.length - 1 ? (
                 <button
                   onClick={() => setCurrentQ((c) => c + 1)}
+                  aria-label="Next question"
                   className="flex items-center gap-1 px-3 lg:px-6 py-2 lg:py-2.5 rounded-lg bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-medium transition-colors cursor-pointer text-sm lg:text-base"
                 >
-                  <span className="hidden sm:inline">Next</span>
+                  <span className="inline">Next</span>
                   <HiOutlineChevronRight />
                 </button>
               ) : (
@@ -616,7 +625,8 @@ function TestPage() {
               </button>
               <button
                 onClick={handleLeaveTest}
-                className="px-4 lg:px-5 py-2 lg:py-2.5 rounded-sm bg-red-600 text-white font-medium hover:bg-red-700 transition-colors cursor-pointer text-sm"
+                disabled={isSubmitting}
+                className="px-4 lg:px-5 py-2 lg:py-2.5 rounded-sm bg-red-600 text-white font-medium hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-60 text-sm"
               >
                 Yes, Leave
               </button>
