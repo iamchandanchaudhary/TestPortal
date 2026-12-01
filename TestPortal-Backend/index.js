@@ -6,6 +6,7 @@ const authRoutes = require("./routes/authRoutes.js");
 const adminRoutes = require("./routes/adminRoutes.js");
 const testRoutes = require("./routes/testRoutes.js");
 const userRoutes = require("./routes/userRoutes.js");
+const { createContactMessage } = require("./controllers/contactMessageController");
 
 dotenv.config();
 
@@ -36,6 +37,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/tests", testRoutes);
 app.use("/api/users", userRoutes);
+app.post("/api/contact", createContactMessage);
 
 // Vercel runs this as a serverless function, so only listen when running locally
 if (!process.env.VERCEL) {

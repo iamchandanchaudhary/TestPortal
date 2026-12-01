@@ -10,6 +10,7 @@ import TestList from "./pages/TestList";
 import RegisteredStudents from "./pages/RegisteredStudents";
 import TestResults from "./pages/TestResults";
 import TestResultDetails from "./pages/TestResultDetails";
+import Messages from "./pages/Messages";
 import AdminSidebar from "./components/AdminSidebar";
 import Navbar from "./components/Navbar";
 import './App.css';
@@ -101,6 +102,7 @@ function AppRoutes() {
         <Route path="/users" element={<RegisteredStudents />} />
         <Route path="/test-results" element={<TestResults />} />
         <Route path="/test-results/:attemptId" element={<TestResultDetails />} />
+        <Route path="/messages" element={<Messages />} />
       </Route>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />

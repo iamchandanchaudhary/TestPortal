@@ -50,16 +50,41 @@ const faqs = [
   },
 ];
 
+const emptyForm = { name: '', email: '', subject: '', message: '' };
+
 const ContactPage = () => {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState(emptyForm);
+  const [sending, setSending] = useState(false);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((current) => ({ ...current, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    toast.error('The contact form is unavailable. Please email us directly.', { id: 'contact-form' });
+    if (sending) return;
+
+    setSending(true);
+    const fallback = 'Unable to send your message. Please try again.';
+    try {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success) {
+        toast.error(data?.message || fallback, { id: 'contact-form' });
+        return;
+      }
+      setForm(emptyForm);
+      toast.success('Message sent.', { id: 'contact-form' });
+    } catch {
+      toast.error(fallback, { id: 'contact-form' });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -108,18 +133,22 @@ const ContactPage = () => {
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
               <h2 className="text-2xl font-bold text-gray-800 mb-1">Send Us a Message</h2>
               <p className="text-gray-500 text-sm mb-6">
-                For help, email the address listed above.
+                Send your question or feedback to the Test Portal team.
               </p>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} aria-busy={sending} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    <label htmlFor="contact-name" className="block text-sm font-medium text-gray-700 mb-1.5">
                       Full Name <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
+                      id="contact-name"
                       name="name"
+                      autoComplete="name"
+                      maxLength={100}
+                      disabled={sending}
                       placeholder="Your name"
                       value={form.name}
                       onChange={handleChange}
@@ -128,12 +157,16 @@ const ContactPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    <label htmlFor="contact-email" className="block text-sm font-medium text-gray-700 mb-1.5">
                       Email Address <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="email"
+                      id="contact-email"
                       name="email"
+                      autoComplete="email"
+                      maxLength={254}
+                      disabled={sending}
                       placeholder="Enter email"
                       value={form.email}
                       onChange={handleChange}
@@ -143,31 +176,36 @@ const ContactPage = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  <label htmlFor="contact-subject" className="block text-sm font-medium text-gray-700 mb-1.5">
                     Subject <span className="text-red-500">*</span>
                   </label>
                   <select
+                    id="contact-subject"
                     name="subject"
+                    disabled={sending}
                     value={form.subject}
                     onChange={handleChange}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-[#3475d9] focus:border-transparent transition appearance-none bg-white"
                   >
                     <option value="" disabled>Select a topic...</option>
-                    <option value="general">General Inquiry</option>
-                    <option value="support">Technical Support</option>
-                    <option value="feedback">Feedback & Suggestions</option>
-                    <option value="content">Content / Question Request</option>
-                    <option value="bug">Report a Bug</option>
-                    <option value="other">Other</option>
+                    <option>General Inquiry</option>
+                    <option>Technical Support</option>
+                    <option>Feedback &amp; Suggestions</option>
+                    <option>Content / Question Request</option>
+                    <option>Report a Bug</option>
+                    <option>Other</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  <label htmlFor="contact-message" className="block text-sm font-medium text-gray-700 mb-1.5">
                     Message <span className="text-red-500">*</span>
                   </label>
                   <textarea
+                    id="contact-message"
                     name="message"
+                    maxLength={5000}
+                    disabled={sending}
                     placeholder="Write your message here..."
                     value={form.message}
                     onChange={handleChange}
@@ -178,10 +216,11 @@ const ContactPage = () => {
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-3.5 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                  disabled={sending}
+                  className="w-full py-3.5 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait disabled:opacity-60"
                 >
-                  Send Message
-                  <HiOutlineArrowRight />
+                  {sending ? 'Sending…' : 'Send Message'}
+                  <HiOutlineArrowRight aria-hidden="true" />
                 </button>
               </form>
             </div>
