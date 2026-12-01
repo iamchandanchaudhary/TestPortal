@@ -220,12 +220,24 @@ const getActiveTests = async (req, res) => {
   try {
     const tests = await Test.find({ isActive: true, ...studentVisibility(req.user) })
       .select("-questions -assignedStudent -assignedStudents")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const attemptedTestIds = req.user && tests.length
+      ? await TestResult.distinct("test", {
+          user: req.user._id,
+          test: { $in: tests.map((test) => test._id) },
+        })
+      : [];
+    const attemptedTests = new Set(attemptedTestIds.map(String));
 
     res.status(200).json({
       success: true,
       count: tests.length,
-      tests,
+      tests: tests.map((test) => ({
+        ...test,
+        attempted: attemptedTests.has(String(test._id)),
+      })),
     });
   } catch (error) {
     console.error("Get active tests error:", error);

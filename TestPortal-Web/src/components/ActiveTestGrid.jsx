@@ -56,6 +56,11 @@ export default function ActiveTestGrid({ tests }) {
                 <HiOutlineClock className="text-base lg:text-lg text-[#3475d9]" />
                 <span>{formatDuration(test.duration)}</span>
               </div>
+              {test.attempted && (
+                <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-800">
+                  Attempted
+                </span>
+              )}
             </div>
 
             <button
@@ -64,7 +69,7 @@ export default function ActiveTestGrid({ tests }) {
               className="w-full flex items-center justify-center gap-2 bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-semibold px-4 py-2.5 lg:py-3 rounded-lg transition-colors duration-200 cursor-pointer text-sm lg:text-base"
             >
               <HiOutlinePlay className="text-lg" />
-              Start Test
+              Start Quiz
             </button>
           </div>
         ))}
@@ -81,7 +86,7 @@ export default function ActiveTestGrid({ tests }) {
           >
             {/* Modal Header */}
             <div className="bg-linear-to-r from-[#01275f] to-[#3476d9] px-4 lg:px-6 py-3 lg:py-4 flex items-center justify-between">
-              <h3 id="confirm-start-test-title" className="text-base lg:text-lg font-bold text-white">Confirm Start Test</h3>
+              <h3 id="confirm-start-test-title" className="text-base lg:text-lg font-bold text-white">Confirm Start Quiz</h3>
               <button
                 type="button"
                 aria-label="Close"
@@ -139,7 +144,7 @@ export default function ActiveTestGrid({ tests }) {
                 className="px-4 lg:px-5 py-2 lg:py-2.5 rounded-md bg-linear-to-r from-[#01275f] to-[#3476d9] text-white font-medium transition-colors flex items-center gap-2 cursor-pointer text-sm"
               >
                 <HiOutlinePlay className="text-lg" />
-                Yes, Start Test
+                Yes, Start Quiz
               </button>
             </div>
           </div>
