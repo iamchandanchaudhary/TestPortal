@@ -99,7 +99,7 @@ async function saveSubject(req, res) {
   try {
     const { name, nameKey, about, logo } = readSubject(req.body);
     await Subject.init();
-    subject = id ? await Subject.findById(id) : new Subject({ _id: randomUUID() });
+    subject = id ? await Subject.findById(id) : new Subject({ _id: randomUUID(), createdAt: new Date() });
     if (!subject) throw requestError(404, "Subject not found.");
 
     const duplicate = await Subject.findByName(name).select("_id");

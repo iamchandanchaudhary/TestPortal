@@ -10,6 +10,7 @@ const subjectSchema = new mongoose.Schema({
     maxlength: 100,
   },
   about: { type: String, trim: true, maxlength: 500 },
+  createdAt: { type: Date, immutable: true },
   logo: {
     type: new mongoose.Schema({ preset: String, url: String, publicId: String }, { _id: false }),
     default: undefined,
