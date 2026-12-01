@@ -1,3 +1,5 @@
+const subjectLogoFolder = "TestPortal/subjects";
+
 async function requestCloudinary(action, fields) {
   const {
     CLOUDINARY_NAME: cloudName,
@@ -26,6 +28,7 @@ async function requestCloudinary(action, fields) {
 const uploadSubjectLogo = (image, publicId) =>
   requestCloudinary("upload", {
     file: image,
+    asset_folder: subjectLogoFolder,
     public_id: publicId,
     allowed_formats: "jpg,jpeg,png,webp",
     overwrite: "false",
@@ -34,4 +37,4 @@ const uploadSubjectLogo = (image, publicId) =>
 const deleteSubjectLogo = (publicId) =>
   requestCloudinary("destroy", { public_id: publicId, invalidate: "true" });
 
-module.exports = { uploadSubjectLogo, deleteSubjectLogo };
+module.exports = { subjectLogoFolder, uploadSubjectLogo, deleteSubjectLogo };

@@ -1,6 +1,6 @@
 ﻿const { randomUUID } = require("node:crypto");
 const Subject = require("../models/Subject");
-const { uploadSubjectLogo, deleteSubjectLogo } = require("../config/cloudinary");
+const { subjectLogoFolder, uploadSubjectLogo, deleteSubjectLogo } = require("../config/cloudinary");
 
 const presets = new Set(["book", "math", "physics", "chemistry", "biology", "computing", "geography", "history", "art", "business"]);
 const maxLogoBytes = 2 * 1024 * 1024;
@@ -112,7 +112,7 @@ async function saveSubject(req, res) {
     if (about !== undefined) subject.about = about;
 
     if (logo?.image) {
-      const publicId = `testportal/subject-logos/${randomUUID()}`;
+      const publicId = `${subjectLogoFolder}/${randomUUID()}`;
       uploadedId = publicId;
       try {
         const asset = await uploadSubjectLogo(logo.image, publicId);
