@@ -3,6 +3,7 @@ const Test = require("../models/Test");
 const TestResult = require("../models/TestResult");
 const Subject = require("../models/Subject");
 const User = require("../models/User");
+const { preserveAttemptQuestions } = require("../utils/attemptQuestions");
 
 const findSubject = (name) =>
   typeof name === "string" && name.trim()
@@ -149,6 +150,9 @@ const updateTest = async (req, res) => {
       });
     }
 
+    // Save recoverable legacy attempts before changing the quiz or its timestamp.
+    await preserveAttemptQuestions(test);
+
     if (subject !== undefined && subject !== test.subject) {
       const savedSubject = await findSubject(subject);
       if (!savedSubject) {
@@ -194,7 +198,7 @@ const deleteTest = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const test = await Test.findByIdAndDelete(id);
+    const test = await Test.findById(id);
 
     if (!test) {
       return res.status(404).json({
@@ -202,6 +206,9 @@ const deleteTest = async (req, res) => {
         message: "Test not found",
       });
     }
+
+    await preserveAttemptQuestions(test);
+    await test.deleteOne();
 
     res.status(200).json({
       success: true,

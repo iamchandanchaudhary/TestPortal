@@ -64,7 +64,14 @@ export default function TestResultDetails() {
         Back to test results
       </Link>
 
-      <h1 className="text-3xl font-bold wrap-break-word text-gray-800">{result?.testName || "Attempt Details"}</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="min-w-0 text-3xl font-bold wrap-break-word text-gray-800">{result?.testName || "Attempt Details"}</h1>
+        {result?.testDeleted && (
+          <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
+            This test was Deleted
+          </span>
+        )}
+      </div>
       {loading && <p role="status" className="mt-4 text-sm text-gray-600">Loading attempt details…</p>}
       {error && (
         <div className="mt-4 rounded-xl border border-gray-200 bg-white p-5 text-sm">
@@ -102,12 +109,7 @@ export default function TestResultDetails() {
             <h2 id="question-review-heading" className="mb-3 text-xl font-bold text-gray-800">Questions and answers</h2>
             {result.questionSource === "unavailable" && (
               <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
-                The original question text and answer key are unavailable. Saved student choices and grading are shown below.
-              </p>
-            )}
-            {result.questionSource === "current" && result.testUpdatedAfterSubmission && (
-              <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
-                The test was updated after submission. The question text, choices, and answer key below come from the current test. Student choices are matched by option position, and grading reflects the saved attempt.
+                Some original question details are unavailable for this attempt. The saved student choices and grading are shown below.
               </p>
             )}
             <ol className="space-y-3">

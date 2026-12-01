@@ -60,5 +60,6 @@ const testResultSchema = new mongoose.Schema(
 
 testResultSchema.index({ createdAt: -1, _id: -1 });
 testResultSchema.index({ user: 1, test: 1 });
+testResultSchema.index({ test: 1, createdAt: 1 });
 
 module.exports = mongoose.model("TestResult", testResultSchema);
