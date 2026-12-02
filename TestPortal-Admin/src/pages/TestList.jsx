@@ -357,8 +357,8 @@ const TestListPage = () => {
           token={token}
           onClose={() => setEditModal({ open: false, test: null })}
           onSave={(updatedTest) => {
-            setTests(
-              tests.map((t) => (t._id === updatedTest._id ? updatedTest : t))
+            setTests((current) =>
+              current.map((t) => (t._id === updatedTest._id ? updatedTest : t))
             );
             setEditModal({ open: false, test: null });
           }}
@@ -508,6 +508,10 @@ const EditModal = ({ test, token, onClose, onSave }) => {
   const hasLegacySubject = test.subject && !subjects.some(({ name }) => name === test.subject);
   const savedAssignment = test.assignedStudents ?? (test.assignedStudent ? [test.assignedStudent] : null);
   const selectedStudents = assignedStudents === undefined ? savedAssignment : assignedStudents;
+
+  const handleDeleteQuestion = (questionIndex) => {
+    setQuestions((current) => current.filter((_, index) => index !== questionIndex));
+  };
 
   const handleQuestionChange = (index, value) => {
     const updated = [...questions];
@@ -664,18 +668,38 @@ const EditModal = ({ test, token, onClose, onSave }) => {
           <div className="mb-4 sm:mb-6">
             <TestVisibilityFields value={selectedStudents} onChange={setAssignedStudents} disabled={loading} />
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-3 sm:mb-4">Questions</h3>
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mb-4">
+            <h3 className="text-base sm:text-lg font-bold text-gray-800">
+              Questions ({questions.length})
+            </h3>
+            {questions.length === 1 && (
+              <p className="text-xs text-gray-500">A test must have at least one question.</p>
+            )}
+          </div>
           <div className="space-y-3 sm:space-y-4">
             {questions.map((q, qIndex) => (
               <div
-                key={qIndex}
+                key={q._id ?? qIndex}
                 className="bg-gray-50 rounded-lg p-3 sm:p-4 border border-gray-200"
               >
                 <div className="mb-2 sm:mb-3">
-                  <label className="block text-gray-700 text-xs sm:text-sm mb-1">
-                    Question {qIndex + 1}
-                  </label>
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <label htmlFor={`edit-test-question-${qIndex}`} className="text-gray-700 text-xs sm:text-sm">
+                      Question {qIndex + 1}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteQuestion(qIndex)}
+                      disabled={loading || questions.length <= 1}
+                      aria-label={`Delete question ${qIndex + 1}`}
+                      className="inline-flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-100 enabled:cursor-pointer disabled:opacity-50 dark:text-red-300"
+                    >
+                      <FaTrash aria-hidden="true" />
+                      Delete
+                    </button>
+                  </div>
                   <textarea
+                    id={`edit-test-question-${qIndex}`}
                     value={q.questionText}
                     onChange={(e) => handleQuestionChange(qIndex, e.target.value)}
                     className="w-full bg-white text-gray-800 px-3 py-2 rounded border border-gray-300 focus:border-[#3475d9] outline-none resize-none text-sm"

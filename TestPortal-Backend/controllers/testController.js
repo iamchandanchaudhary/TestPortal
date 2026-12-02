@@ -139,7 +139,7 @@ const getTestById = async (req, res) => {
 const updateTest = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, subject, duration, numberOfQuestions, questions, isActive } = req.body;
+    const { name, subject, duration, questions, isActive } = req.body;
 
     const test = await Test.findById(id);
 
@@ -148,6 +148,10 @@ const updateTest = async (req, res) => {
         success: false,
         message: "Test not found",
       });
+    }
+
+    if (questions !== undefined && (!Array.isArray(questions) || questions.length === 0)) {
+      return res.status(400).json({ success: false, message: "A test must have at least one question." });
     }
 
     // Save recoverable legacy attempts before changing the quiz or its timestamp.
@@ -163,8 +167,10 @@ const updateTest = async (req, res) => {
 
     if (name) test.name = name;
     if (duration) test.duration = duration;
-    if (numberOfQuestions) test.numberOfQuestions = numberOfQuestions;
-    if (questions) test.questions = questions;
+    if (questions !== undefined) {
+      test.questions = questions;
+      test.numberOfQuestions = questions.length;
+    }
     if (typeof isActive === "boolean") test.isActive = isActive;
 
     const assignmentValue = requestedAssignment(req.body);
@@ -311,6 +317,13 @@ const submitTest = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: "Test not found",
+      });
+    }
+
+    if (Array.isArray(answers) && answers.length > test.questions.length) {
+      return res.status(409).json({
+        success: false,
+        message: "This test changed during your attempt. Open the test again to load the current questions.",
       });
     }
 
