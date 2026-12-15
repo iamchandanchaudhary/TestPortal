@@ -20,9 +20,9 @@ function SignupPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const sendCode = async () => {
+  const requestCode = async () => {
     const signupEmail = email.trim().toLowerCase();
-    setPendingAction('send');
+    setPendingAction('request');
 
     try {
       const res = await fetch(`${backendUrl}/api/auth/register/request-otp`, {
@@ -33,15 +33,15 @@ function SignupPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        toast.error(data.message || 'Could not send the verification code.');
+        toast.error(data.message || 'Could not request a verification code.');
         return;
       }
 
-      setVerification({ challengeId: data.challengeId, email: signupEmail });
+      setVerification({ challengeId: data.challengeId, email: signupEmail, otpBypass: data.otpBypass });
       setOtp('');
-      toast.success('Verification code sent.');
+      if (!data.otpBypass) toast.success('Verification code sent.');
     } catch {
-      toast.error('Could not send the verification code. Please try again.');
+      toast.error('Could not request a verification code. Please try again.');
     } finally {
       setPendingAction(null);
     }
@@ -59,7 +59,7 @@ function SignupPage() {
         toast.error('Passwords do not match');
         return;
       }
-      await sendCode();
+      await requestCode();
       return;
     }
 
@@ -68,7 +68,7 @@ function SignupPage() {
       const res = await fetch(`${backendUrl}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, password, otp, ...verification }),
+        body: JSON.stringify({ name, password, otp, email: verification.email, challengeId: verification.challengeId }),
       });
       const data = await res.json();
 
@@ -97,14 +97,18 @@ function SignupPage() {
 
           <div className="p-8 pt-10">
             <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
-              {verification ? 'Verify Your Email' : 'Create Your Account'}
+              {verification ? 'Enter Verification Code' : 'Create Your Account'}
             </h1>
 
             {verification ? (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <p id="signup-otp-help" className="text-center text-gray-600">
-                  Enter the four-digit code sent to{' '}
-                  <strong className="break-all">{verification.email}</strong>.
+                  {verification.otpBypass ? 'Enter the configured four-digit verification code.' : (
+                    <>
+                      Enter the four-digit code sent to{' '}
+                      <strong className="break-all">{verification.email}</strong>.
+                    </>
+                  )}
                 </p>
                 <div>
                   <label htmlFor="signup-otp" className="mb-2 block font-medium text-gray-700">
@@ -147,10 +151,12 @@ function SignupPage() {
                   <button
                     type="button"
                     disabled={loading}
-                    onClick={sendCode}
+                    onClick={requestCode}
                     className="cursor-pointer text-[#3475d9] hover:text-blue-700 disabled:opacity-60"
                   >
-                    {pendingAction === 'send' ? 'Sending code…' : 'Resend code'}
+                    {pendingAction === 'request'
+                      ? 'Requesting code…'
+                      : verification.otpBypass ? 'Restart verification' : 'Resend code'}
                   </button>
                 </div>
               </form>
@@ -235,7 +241,7 @@ function SignupPage() {
                     disabled={loading}
                     className="w-full py-3.5 bg-linear-to-r from-[#01275f] to-[#3476d9] cursor-pointer text-white font-semibold rounded-lg transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {loading ? 'Sending code…' : 'Send Verification Code'}
+                    {loading ? 'Requesting code…' : 'Continue'}
                   </button>
                 </fieldset>
               </form>

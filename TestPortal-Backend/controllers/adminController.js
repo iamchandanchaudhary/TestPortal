@@ -24,14 +24,14 @@ const adminLogin = async (req, res) => {
       });
     }
 
-    const challenge = await issueEmailOtp({
+    const { challengeId, otpBypass } = await issueEmailOtp({
       purpose: otpChallengePurpose,
       email: adminEmail,
       action: "admin sign-in",
       expiresInMinutes: 5,
     });
 
-    res.status(200).json({ success: true, challenge });
+    res.status(200).json({ success: true, challenge: challengeId, otpBypass });
   } catch (error) {
     if (error instanceof EmailOtpError) {
       return res.status(error.status).json({ success: false, message: error.message });
@@ -49,7 +49,7 @@ const verifyAdminOtp = async (req, res) => {
   if (!isEmailOtpSubmission(challenge, otp)) {
     return res.status(400).json({
       success: false,
-      message: "Enter the four-digit verification code sent to your email.",
+      message: "Enter your four-digit verification code.",
     });
   }
 
@@ -94,6 +94,9 @@ const verifyAdminOtp = async (req, res) => {
       },
     });
   } catch (error) {
+    if (error instanceof EmailOtpError) {
+      return res.status(error.status).json({ success: false, message: error.message });
+    }
     console.error("Admin OTP verification error:", error.name);
     res.status(500).json({
       success: false,

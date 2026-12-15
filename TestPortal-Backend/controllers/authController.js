@@ -26,13 +26,13 @@ const requestSignupOtp = async (req, res) => {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    const challengeId = await issueEmailOtp({
+    const challenge = await issueEmailOtp({
       purpose: otpPurpose,
       email,
       action: "signup",
       expiresInMinutes: 10,
     });
-    return res.json({ challengeId });
+    return res.json(challenge);
   } catch (error) {
     if (error instanceof EmailOtpError) {
       return res.status(error.status).json({ message: error.message });
@@ -53,7 +53,7 @@ const register = async (req, res) => {
     }
 
     if (!isEmailOtpSubmission(challengeId, otp)) {
-      return res.status(400).json({ message: "Enter the four-digit verification code sent to your email." });
+      return res.status(400).json({ message: "Enter your four-digit verification code." });
     }
 
     if (await User.exists({ email })) {
@@ -77,6 +77,9 @@ const register = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
+    if (error instanceof EmailOtpError) {
+      return res.status(error.status).json({ message: error.message });
+    }
     if (error.code === 11000) {
       return res.status(400).json({ message: "User already exists" });
     }

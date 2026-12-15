@@ -7,7 +7,8 @@ import { FaLock, FaEnvelope, FaEye, FaEyeSlash, FaGraduationCap } from "react-ic
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [challenge, setChallenge] = useState("");
+  const [verification, setVerification] = useState(null);
+  const challenge = verification?.challenge;
   const [otp, setOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -31,7 +32,7 @@ const LoginPage = () => {
       } else {
         setPassword("");
         setShowPassword(false);
-        setChallenge(result.challenge);
+        setVerification({ challenge: result.challenge, otpBypass: result.otpBypass });
       }
     } catch {
       toast.error("Unable to save the admin session. Please try again.");
@@ -100,7 +101,9 @@ const LoginPage = () => {
           {challenge && (
             <div className="mb-6">
               <p id="admin-otp-help" className="mb-4 text-sm text-gray-600">
-                Enter the four-digit code sent to your admin email. The code expires in five minutes.
+                {verification.otpBypass
+                  ? "Enter the configured four-digit verification code."
+                  : "Enter the four-digit code sent to your admin email. The code expires in five minutes."}
               </p>
               <label htmlFor="admin-otp" className="block text-gray-700 text-sm font-medium mb-2">
                 Verification code
@@ -130,14 +133,14 @@ const LoginPage = () => {
             disabled={loading || (Boolean(challenge) && otp.length !== 4)}
             className="cursor-pointer w-full bg-linear-to-r from-[#01275f] to-[#3476d9] hover:shadow-lg text-white font-semibold py-3 rounded-lg transition duration-200 disabled:bg-blue-300 disabled:cursor-not-allowed"
           >
-            {loading ? "Checking..." : challenge ? "Verify and sign in" : "Send verification code"}
+            {loading ? "Checking..." : challenge ? "Verify and sign in" : "Continue"}
           </button>
           {challenge && (
             <button
               type="button"
               disabled={loading}
               onClick={() => {
-                setChallenge("");
+                setVerification(null);
                 setOtp("");
               }}
               className="mt-4 w-full text-sm font-medium text-[#01275f] hover:underline disabled:cursor-not-allowed"
