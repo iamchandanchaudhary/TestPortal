@@ -19,7 +19,7 @@ const connectDB = async () => {
     cached.promise = mongoose
       .connect(`${process.env.MONGODB_URI}/TestPortal`)
       .then((mongooseInstance) => {
-        console.log("MongoDB connected...");
+        console.log("MongoDB connected ✅");
         return mongooseInstance;
       });
   }

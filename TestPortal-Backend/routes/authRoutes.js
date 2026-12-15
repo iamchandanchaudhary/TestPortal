@@ -1,9 +1,9 @@
 const express = require("express");
-const { register, login } = require("../controllers/authController");
+const { requestSignupOtp, register, login } = require("../controllers/authController");
 
 const router = express.Router();
 
-// POST /api/auth/register
+router.post("/register/request-otp", requestSignupOtp);
 router.post("/register", register);
 
 // POST /api/auth/login
