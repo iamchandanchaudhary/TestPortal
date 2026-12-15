@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
-const signupOtpSchema = new mongoose.Schema({
-  _id: String, // Normalized signup email
+const emailOtpSchema = new mongoose.Schema({
+  _id: String,
   challengeId: String,
   digest: String,
   expiresAt: Date,
@@ -10,6 +10,6 @@ const signupOtpSchema = new mongoose.Schema({
   sendWindowEndsAt: Date,
   sendCount: Number,
   deleteAt: { type: Date, expires: 0 },
-});
+}, { collection: "signupotps" });
 
-module.exports = mongoose.model("SignupOtp", signupOtpSchema);
+module.exports = mongoose.model("EmailOtp", emailOtpSchema);

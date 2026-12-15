@@ -1,25 +1,14 @@
-const { createHmac, randomInt, randomUUID } = require("node:crypto");
 const jwt = require("jsonwebtoken");
-const SignupOtp = require("../models/SignupOtp");
 const User = require("../models/User");
-const sendSignupOtp = require("../utils/sendSignupOtp");
+const { EmailOtpError, issueEmailOtp, isEmailOtpSubmission, verifyEmailOtp } = require("../utils/emailOtp");
 
-const otpExpiryMinutes = 10;
-const resendCooldownMs = 60_000;
-const sendWindowMs = 60 * 60_000;
-const maxSendsPerWindow = 5;
-const maxAttempts = 5;
+const otpPurpose = "signup-otp";
 
 const normalizeEmail = (value) =>
   typeof value === "string" ? value.trim().toLowerCase() : "";
 
 const isValidEmail = (email) =>
   email.length <= 254 && /^[^\s@<>,;]+@[^\s@<>,;.]+(?:\.[^\s@<>,;.]+)+$/.test(email);
-
-const hashSignupOtp = (challengeId, email, otp) =>
-  createHmac("sha256", process.env.JWT_SECRET)
-    .update(JSON.stringify(["signup-otp", challengeId, email, otp]))
-    .digest("hex");
 
 // Generate JWT
 const generateToken = (id) => {
@@ -32,66 +21,21 @@ const requestSignupOtp = async (req, res) => {
     return res.status(400).json({ message: "Enter a valid email address." });
   }
 
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !process.env.JWT_SECRET) {
-    return res.status(503).json({ message: "Email verification is temporarily unavailable." });
-  }
-
   try {
     if (await User.exists({ email })) {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    const previous = await SignupOtp.findById(email).lean();
-    const now = Date.now();
-    if (previous?.nextSendAt > now) {
-      const seconds = Math.ceil((previous.nextSendAt - now) / 1000);
-      return res.status(429).json({ message: `Wait ${seconds} seconds before requesting a new code.` });
-    }
-
-    const withinSendWindow = previous?.sendWindowEndsAt > now;
-    const sendCount = withinSendWindow ? previous.sendCount + 1 : 1;
-    if (sendCount > maxSendsPerWindow) {
-      const minutes = Math.ceil((previous.sendWindowEndsAt - now) / 60_000);
-      return res.status(429).json({ message: `Too many codes requested. Try again in ${minutes} minute(s).` });
-    }
-
-    const sendWindowEndsAt = withinSendWindow ? previous.sendWindowEndsAt : new Date(now + sendWindowMs);
-    const nextSendAt = new Date(now + resendCooldownMs);
-
-    // Reserve this send before calling Resend so concurrent requests share the same limits.
-    await SignupOtp.updateOne(
-      { _id: email, nextSendAt: previous?.nextSendAt ?? { $exists: false } },
-      { $set: { nextSendAt, sendWindowEndsAt, sendCount }, $max: { deleteAt: sendWindowEndsAt } },
-      { upsert: true },
-    );
-
-    const challengeId = randomUUID();
-    const otp = String(randomInt(10_000)).padStart(4, "0");
-    const digest = hashSignupOtp(challengeId, email, otp);
-    try {
-      await sendSignupOtp(email, otp, otpExpiryMinutes);
-    } catch (error) {
-      console.error("Signup verification email failed:", error.message);
-      return res.status(502).json({ message: "Could not send the verification code. Try again in a minute." });
-    }
-
-    const expiresAt = new Date(Date.now() + otpExpiryMinutes * 60_000);
-    const result = await SignupOtp.updateOne(
-      { _id: email, nextSendAt },
-      {
-        $set: { challengeId, digest, expiresAt, attemptsRemaining: maxAttempts },
-        $max: { deleteAt: expiresAt },
-      },
-    );
-
-    if (!result.matchedCount) {
-      return res.status(409).json({ message: "A newer verification request exists. Request a new code if needed." });
-    }
-
+    const challengeId = await issueEmailOtp({
+      purpose: otpPurpose,
+      email,
+      action: "signup",
+      expiresInMinutes: 10,
+    });
     return res.json({ challengeId });
   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(429).json({ message: "Wait a minute before requesting a new code." });
+    if (error instanceof EmailOtpError) {
+      return res.status(error.status).json({ message: error.message });
     }
     console.error("Signup verification request failed:", error.name);
     return res.status(500).json({ message: "Could not request a verification code. Please try again." });
@@ -108,8 +52,7 @@ const register = async (req, res) => {
       return res.status(400).json({ message: "Enter your name, a valid email, and a password of at least 6 characters." });
     }
 
-    if (typeof challengeId !== "string" || challengeId.length !== 36 ||
-        typeof otp !== "string" || !/^\d{4}$/.test(otp)) {
+    if (!isEmailOtpSubmission(challengeId, otp)) {
       return res.status(400).json({ message: "Enter the four-digit verification code sent to your email." });
     }
 
@@ -117,25 +60,9 @@ const register = async (req, res) => {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    const activeChallenge = {
-      _id: email,
-      challengeId,
-      expiresAt: { $gt: new Date() },
-      attemptsRemaining: { $gt: 0 },
-    };
-    const digest = hashSignupOtp(challengeId, email, otp);
-    const consumed = await SignupOtp.updateOne(
-      { ...activeChallenge, digest },
-      { $unset: { digest: "" }, $set: { attemptsRemaining: 0 } },
-    );
-
-    if (!consumed.matchedCount) {
-      const failed = await SignupOtp.findOneAndUpdate(
-        { ...activeChallenge, digest: { $ne: digest } },
-        { $inc: { attemptsRemaining: -1 } },
-        { returnDocument: "after" },
-      );
-      const message = failed?.attemptsRemaining
+    const verification = await verifyEmailOtp({ purpose: otpPurpose, email, challengeId, otp });
+    if (verification !== "verified") {
+      const message = verification === "incorrect"
         ? "Incorrect verification code. Please try again."
         : "This verification code can no longer be used. Request a new code.";
       return res.status(400).json({ message });

@@ -1,8 +1,7 @@
-const { createHash, timingSafeEqual } = require("node:crypto");
 const jwt = require("jsonwebtoken");
+const { EmailOtpError, issueEmailOtp, isEmailOtpSubmission, verifyEmailOtp } = require("../utils/emailOtp");
 
 const otpChallengePurpose = "admin-login-otp";
-const hashOtp = (otp) => createHash("sha256").update(otp).digest();
 
 const adminLogin = async (req, res) => {
   try {
@@ -25,22 +24,19 @@ const adminLogin = async (req, res) => {
       });
     }
 
-    if (!process.env.DEFAULT_OTP) {
-      return res.status(503).json({
-        success: false,
-        message: "Admin verification is unavailable",
-      });
-    }
-
-    const challenge = jwt.sign(
-      { email: adminEmail, purpose: otpChallengePurpose },
-      process.env.JWT_SECRET,
-      { expiresIn: "5m" }
-    );
+    const challenge = await issueEmailOtp({
+      purpose: otpChallengePurpose,
+      email: adminEmail,
+      action: "admin sign-in",
+      expiresInMinutes: 5,
+    });
 
     res.status(200).json({ success: true, challenge });
   } catch (error) {
-    console.error("Admin login error:", error);
+    if (error instanceof EmailOtpError) {
+      return res.status(error.status).json({ success: false, message: error.message });
+    }
+    console.error("Admin login error:", error.name);
     res.status(500).json({
       success: false,
       message: "Internal server error",
@@ -50,44 +46,35 @@ const adminLogin = async (req, res) => {
 
 const verifyAdminOtp = async (req, res) => {
   const { challenge, otp } = req.body ?? {};
-  if (typeof challenge !== "string" || !challenge || typeof otp !== "string" || !otp) {
+  if (!isEmailOtpSubmission(challenge, otp)) {
     return res.status(400).json({
       success: false,
-      message: "Login challenge and OTP are required",
+      message: "Enter the four-digit verification code sent to your email.",
     });
   }
 
   const adminEmail = process.env.ADMIN_EMAIL;
-  const defaultOtp = process.env.DEFAULT_OTP;
-  if (!defaultOtp) {
+  if (!adminEmail || !process.env.JWT_SECRET) {
     return res.status(503).json({
       success: false,
       message: "Admin verification is unavailable",
     });
   }
 
-  let login;
   try {
-    login = jwt.verify(challenge, process.env.JWT_SECRET);
-  } catch {
-    // An invalid or expired challenge requires a new sign-in attempt.
-  }
-
-  if (login?.purpose !== otpChallengePurpose || login.email !== adminEmail) {
-    return res.status(401).json({
-      success: false,
-      message: "Login attempt expired or invalid. Go back and sign in again.",
+    const verification = await verifyEmailOtp({
+      purpose: otpChallengePurpose,
+      email: adminEmail,
+      challengeId: challenge,
+      otp,
     });
-  }
+    if (verification !== "verified") {
+      const message = verification === "incorrect"
+        ? "Incorrect verification code. Please try again."
+        : "This code can no longer be used. Go back to login to request a new code.";
+      return res.status(401).json({ success: false, message });
+    }
 
-  if (!timingSafeEqual(hashOtp(otp), hashOtp(defaultOtp))) {
-    return res.status(401).json({
-      success: false,
-      message: "Invalid verification code",
-    });
-  }
-
-  try {
     const token = jwt.sign(
       {
         email: adminEmail,
@@ -107,7 +94,7 @@ const verifyAdminOtp = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Admin OTP verification error:", error);
+    console.error("Admin OTP verification error:", error.name);
     res.status(500).json({
       success: false,
       message: "Internal server error",

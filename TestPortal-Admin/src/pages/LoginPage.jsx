@@ -99,6 +99,9 @@ const LoginPage = () => {
 
           {challenge && (
             <div className="mb-6">
+              <p id="admin-otp-help" className="mb-4 text-sm text-gray-600">
+                Enter the four-digit code sent to your admin email. The code expires in five minutes.
+              </p>
               <label htmlFor="admin-otp" className="block text-gray-700 text-sm font-medium mb-2">
                 Verification code
               </label>
@@ -107,10 +110,14 @@ const LoginPage = () => {
                 <input
                   id="admin-otp"
                   type="text"
+                  inputMode="numeric"
                   autoComplete="one-time-code"
+                  pattern="[0-9]{4}"
+                  maxLength={4}
+                  aria-describedby="admin-otp-help"
                   autoFocus
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
+                  onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, ""))}
                   className="w-full bg-white text-gray-800 pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:border-[#3475d9] focus:ring-2 focus:ring-blue-100 outline-none transition"
                   required
                 />
@@ -120,10 +127,10 @@ const LoginPage = () => {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (Boolean(challenge) && otp.length !== 4)}
             className="cursor-pointer w-full bg-linear-to-r from-[#01275f] to-[#3476d9] hover:shadow-lg text-white font-semibold py-3 rounded-lg transition duration-200 disabled:bg-blue-300 disabled:cursor-not-allowed"
           >
-            {loading ? "Checking..." : challenge ? "Verify and sign in" : "Continue"}
+            {loading ? "Checking..." : challenge ? "Verify and sign in" : "Send verification code"}
           </button>
           {challenge && (
             <button
