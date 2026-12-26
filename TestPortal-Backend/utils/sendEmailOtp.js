@@ -1,5 +1,3 @@
-const buildOtpEmail = require("../emails/otpEmail");
-
 const sendEmailOtp = async ({ email, otp, expiresInMinutes, action }) => {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -10,7 +8,8 @@ const sendEmailOtp = async ({ email, otp, expiresInMinutes, action }) => {
     body: JSON.stringify({
       from: process.env.EMAIL_FROM,
       to: [email],
-      ...buildOtpEmail({ otp, expiresInMinutes, action }),
+      subject: "Your TestPortal verification code",
+      text: `Your TestPortal ${action} code is ${otp}. It expires in ${expiresInMinutes} minutes. If you did not request this code, you can ignore this email.`,
     }),
     signal: AbortSignal.timeout(10000),
   });
